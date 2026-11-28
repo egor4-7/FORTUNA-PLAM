@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FORTUNA PLAM</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#eef3f6;--tx:#12303d;--mu:#587481;--gl:rgba(255,255,255,.55);--bd:rgba(255,255,255,.7);--ac:#0e8f8a;--ac2:#f2a541;--b1:#5fd0c8;--b2:#ffd08a;--b3:#8fb8ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a1a21;--tx:#e6f3f5;--mu:#8fb0b8;--gl:rgba(20,45,56,.55);--bd:rgba(255,255,255,.1);--ac:#4fd6cc;--b1:#0e6f6a;--b2:#8a5a14;--b3:#25478f}}
+:root[data-theme="dark"]{--bg:#0a1a21;--tx:#e6f3f5;--mu:#8fb0b8;--gl:rgba(20,45,56,.55);--bd:rgba(255,255,255,.1);--ac:#4fd6cc;--b1:#0e6f6a;--b2:#8a5a14;--b3:#25478f}
+*{box-sizing:border-box;margin:0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;overflow-x:hidden}
+.blobs{position:fixed;inset:0;z-index:-1;overflow:hidden}
+.blobs i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.75;animation:fl 18s ease-in-out infinite alternate}
+.blobs i:nth-child(1){width:46vmax;height:46vmax;background:var(--b1);top:-12vmax;left:-10vmax}
+.blobs i:nth-child(2){width:38vmax;height:38vmax;background:var(--b2);right:-10vmax;top:25%;animation-delay:-6s}
+.blobs i:nth-child(3){width:42vmax;height:42vmax;background:var(--b3);bottom:-14vmax;left:20%;animation-delay:-11s}
+@keyframes fl{to{transform:translate(8vmax,6vmax) scale(1.18)}}
+.g{background:var(--gl);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border:1px solid var(--bd);border-radius:20px;box-shadow:0 8px 30px rgba(0,0,0,.08)}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;margin:10px;padding:10px 14px;display:flex;align-items:center;gap:10px}
+.logo{font-weight:800;letter-spacing:.08em;font-size:15px;white-space:nowrap}.logo b{color:var(--ac)}
+nav{display:flex;gap:4px;overflow-x:auto;flex:1;scrollbar-width:none}nav::-webkit-scrollbar{display:none}
+nav a{padding:8px 12px;border-radius:12px;color:var(--mu);text-decoration:none;font-size:14px;white-space:nowrap;transition:.25s}
+nav a.on,nav a:hover{background:var(--ac);color:#fff}
+.lg{display:flex;gap:2px}.lg button,.th{border:0;background:transparent;color:var(--mu);padding:6px 8px;border-radius:10px;font-weight:700;font-size:12px;cursor:pointer}
+.lg button.on{background:var(--ac);color:#fff}
+main{max-width:1000px;margin:0 auto;padding:6px 12px 40px}
+section{display:none;animation:in .5s ease}section.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(14px);filter:blur(8px)}}
+h1{font-size:clamp(28px,6vw,48px);line-height:1.1}h2{font-size:24px;margin:8px 0 14px}h3{font-size:16px;margin-bottom:6px}
+p,li{color:var(--mu);line-height:1.55;font-size:15px}
+.card{padding:18px;margin-bottom:12px}
+.hero{padding:34px 22px;text-align:center;margin-top:6px}.hero p{margin:12px auto 18px;max-width:520px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.btn{display:inline-block;border:0;background:var(--ac);color:#fff;padding:11px 18px;border-radius:14px;font-size:15px;font-weight:600;text-decoration:none;cursor:pointer}
+.btn.s{background:var(--gl);color:var(--tx);border:1px solid var(--bd)}
+.ph{position:relative;aspect-ratio:4/3;border-radius:16px;overflow:hidden;cursor:pointer;background:linear-gradient(135deg,var(--b1),var(--b3))}
+.ph img{width:100%;height:100%;object-fit:cover;display:block;transition:.5s}.ph:hover img{transform:scale(1.07)}
+.ph span{position:absolute;left:0;right:0;bottom:0;padding:22px 12px 10px;color:#fff;font-weight:600;font-size:14px;background:linear-gradient(transparent,rgba(0,0,0,.65))}
+#lb{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.75);backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center;padding:16px}
+#lb img{max-width:100%;max-height:85vh;border-radius:16px}
+input,select,textarea{width:100%;padding:11px 13px;margin:5px 0 10px;border-radius:12px;border:1px solid var(--bd);background:var(--gl);color:var(--tx);font:inherit}
+label{font-size:13px;color:var(--mu)}
+.tag{display:inline-block;font-size:12px;padding:3px 10px;border-radius:99px;background:var(--ac);color:#fff;margin-bottom:6px}
+.row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--bd);font-size:15px}.row:last-child{border:0}.row b{color:var(--tx)}
+.bar{height:8px;border-radius:9px;background:var(--bd);overflow:hidden;margin:4px 0 10px}.bar i{display:block;height:100%;background:var(--ac);transition:width .6s}
+.opt{width:100%;text-align:left;margin:4px 0;background:var(--gl);color:var(--tx);border:1px solid var(--bd);padding:11px;border-radius:12px;font:inherit;cursor:pointer}
+iframe{width:100%;height:300px;border:0;border-radius:16px;margin-bottom:12px;background:var(--gl)}
+.tw{overflow-x:auto}
+:root{--bg:#e8e0d4;--tx:#1f1a15;--mu:#6b5f53;--bd:rgba(255,255,255,.65);--gl:rgba(255,255,255,.38);--ac:#2a2622;--on:#fff;--gold:#a8743f;--b1:#f1d4a8;--b2:#bcd3d8;--b3:#d9b99a;--g1:rgba(255,255,255,.58);--g2:rgba(255,255,255,.2)}@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#13100d;--tx:#f2ebe1;--mu:#a99d8f;--bd:rgba(255,255,255,.13);--gl:rgba(255,255,255,.08);--ac:#f1e6d4;--on:#1a1612;--gold:#d9a869;--b1:#6b4a22;--b2:#244a55;--b3:#5a3a2a;--g1:rgba(255,255,255,.13);--g2:rgba(255,255,255,.04)}}:root[data-theme="dark"]{--bg:#13100d;--tx:#f2ebe1;--mu:#a99d8f;--bd:rgba(255,255,255,.13);--gl:rgba(255,255,255,.08);--ac:#f1e6d4;--on:#1a1612;--gold:#d9a869;--b1:#6b4a22;--b2:#244a55;--b3:#5a3a2a;--g1:rgba(255,255,255,.13);--g2:rgba(255,255,255,.04)}
+h1,h2,h3.sf,.fc h3,.cta h3{font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;letter-spacing:-.01em}h2{font-size:32px}
+.g{position:relative;background:linear-gradient(135deg,var(--g1),var(--g2));backdrop-filter:blur(30px) saturate(1.7);-webkit-backdrop-filter:blur(30px) saturate(1.7);border-radius:30px;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 24px 60px rgba(60,40,20,.14);transition:transform .4s cubic-bezier(.2,.8,.2,1)}.g::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(260px circle at var(--mx,50%) var(--my,0%),rgba(255,255,255,.5),transparent 60%)}.g:hover::before{opacity:1}.card.g:hover,.hbot>*:hover{transform:translateY(-4px)}header.g{position:sticky;border-radius:99px;max-width:1120px;margin:10px auto}
+nav{background:rgba(255,255,255,.25);border-radius:99px;padding:4px}nav a{border-radius:99px;color:var(--tx)}nav a.on,nav a:hover,.btn,.tag,.lg button.on{background:var(--ac);color:var(--on)}.btn{border-radius:99px;padding:12px 22px}.btn.s{background:var(--gl);color:var(--tx)}main{max-width:1120px}.ph{border-radius:28px}
+.hero2{position:relative;min-height:min(80vh,660px);border-radius:40px;overflow:hidden;margin-top:6px;padding:22px;display:flex;flex-direction:column;justify-content:space-between;gap:24px;background:linear-gradient(135deg,#ecd9bc,#9fb9bb);box-shadow:0 30px 80px rgba(60,40,20,.22)}.hbg{position:absolute;inset:-4%;background-size:cover;background-position:center;animation:kb 26s ease-in-out infinite alternate}@keyframes kb{to{transform:scale(1.12) translate(-2%,-1%)}}.hero2>*:not(.hbg){position:relative}.htop{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}@keyframes up{from{opacity:0;transform:translateY(30px) scale(.97);filter:blur(10px)}}.hp{padding:26px 28px;max-width:520px;animation:up .9s .1s both}.eb{font-size:11px;letter-spacing:.3em;color:var(--mu)}.hp h1{font-size:clamp(42px,8vw,78px);margin:6px 0;line-height:1}.hp h1 em{color:var(--gold);font-style:normal}.hp p{margin:10px 0 16px}.hb{display:flex;gap:10px;flex-wrap:wrap}.tgs{list-style:none;padding:14px 20px;font-size:11px;letter-spacing:.25em;color:var(--tx);line-height:2.1;animation:up .9s .3s both}.hbot{display:grid;grid-template-columns:1.3fr 1.1fr .9fr;gap:14px}.hbot>*{animation:up .9s .5s both}.hbot>*:nth-child(2){animation-delay:.65s}.hbot>*:nth-child(3){animation-delay:.8s}.fc{display:flex;gap:14px;padding:12px;align-items:center}.fi{width:104px;height:104px;flex:none;border-radius:22px;background-color:var(--b3);background-size:cover;background-position:center}.fc h3{font-size:22px}.fc small{color:var(--mu)}.fn{margin-left:auto;display:flex;gap:6px}.fn button{width:40px;height:40px;border-radius:50%;border:1px solid var(--bd);background:var(--gl);color:var(--tx);cursor:pointer;font-size:16px}.fn button:last-child{background:var(--ac);color:var(--on)}.st{display:flex;align-items:center;justify-content:space-around;gap:6px;padding:16px;text-align:center;font-size:13px;color:var(--tx)}.st b{display:block;font-size:30px;margin-bottom:4px}.cta{background:rgba(30,26,22,.8);text-decoration:none;display:flex;flex-direction:column;justify-content:space-between;gap:10px;padding:20px}.cta h3,.cta span{color:#fff}.cta span{opacity:.8;font-size:14px}
+.dock{position:fixed;z-index:30;left:0;right:0;bottom:0;display:flex;justify-content:center;padding:0 0 calc(10px + env(safe-area-inset-bottom,0px));pointer-events:none}.dock .in{pointer-events:auto;display:flex;gap:6px;padding:8px;border-radius:99px}.dock a{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;text-decoration:none;font-size:20px;transition:.3s}.dock a:hover{transform:scale(1.18)}.dock a.on{background:var(--ac)}@media(min-width:900px){.dock{top:0;left:14px;right:auto;align-items:center;padding:0}.dock .in{flex-direction:column;border-radius:40px}main{padding-left:92px}}@media(max-width:899px){main{padding-bottom:100px}.tgs{display:none}.hbot{grid-template-columns:1fr}.fi{width:84px;height:84px}}
+.ic{width:1.15em;height:1.15em;vertical-align:-.2em;flex:none}.st b .ic{width:30px;height:30px;color:var(--gold)}.card h3 .ic{color:var(--gold);margin-right:2px}.dock a{color:var(--tx)}.dock a .ic{width:22px;height:22px}.dock a.on{color:var(--on)}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&display=swap">
+</head>
+<body>
+<div class="blobs"><i></i><i></i><i></i></div>
+<header class="g">
+<div class="logo">FORTUNA <b>PLAM</b></div>
+<nav id="nav"></nav>
+<div class="lg" id="lg"><button data-l="ru">RU</button><button data-l="tr">TR</button><button data-l="en">EN</button></div>
+<button class="th" id="th" aria-label="theme">◐</button>
+</header>
+<main id="m"></main>
+<div class="dock"><div class="in g"><a href="#home" data-s="home">🏠</a><a href="#photos" data-s="photos">🖼️</a><a href="#news" data-s="news">📢</a><a href="#map" data-s="map">📍</a><a href="#profile" data-s="profile">👤</a></div></div>
+<div id="lb"><img alt=""></div>
+<script>
+var ADDR="Pazarcı Mah. Hacı Musa Sk. No:64-66, Gazipaşa, Antalya",Q=encodeURIComponent(ADDR);
+var S=["home","photos","news","contacts","map","requests","polls","schedule","fees","profile"];
+var T={
+ru:{home:"Главная",photos:"Фото",news:"Объявления",contacts:"Контакты",map:"Карта",requests:"Заявки",polls:"Опросы",schedule:"Расписание",fees:"Сборы и смета",profile:"Профиль",
+sub:"Современный жилой комплекс в Газипаше, Анталья. Бассейн, спортзал, сауна, детская площадка и уютная территория.",addr:"Адрес",aa:"махалле Пазарджи, улица Хаджи Муса, No:64-66, район Газипаша, Анталья",
+tour:"Смотреть фото",route:"Построить маршрут",open:"Открыть в Google Maps",near:"Что рядом",nearHint:"Нажмите, чтобы найти на карте возле дома:",
+mgmt:"Управляющая компания",phone:"Телефон",mail:"Эл. почта",hours:"Часы приёма: пн–пт 09:00–17:00",
+rt:"Новая заявка",rtype:"Тип",rdesc:"Описание",rapt:"Квартира",send:"Отправить",my:"Мои заявки",none:"Пока пусто",
+r1:"Сантехника",r2:"Электрика",r3:"Лифт",r4:"Уборка",r5:"Другое",saved:"Отправлено",
+votes:"голосов",voted:"Спасибо, ваш голос учтён",day:"Сегодня",
+fh:"Ежемесячные взносы",fy:"Годовая смета",total:"Итого",pname:"Имя",pap:"Квартира №",pph:"Телефон",pem:"Эл. почта",save:"Сохранить",hello:"Здравствуйте",demo:"Демо-данные: замените на реальные.",
+sample:"Образец данных",login:"Войти",register:"Регистрация",password:"Пароль",logout:"Выйти",signed:"Вы вошли как",how:"Как работает вход",flow:"1) Вы вводите e-mail и пароль → 2) сервер проверяет их и выдаёт токен сессии (JWT) → 3) токен прикладывается к каждому запросу → 4) база отдаёт только ваши данные (правила RLS). Сейчас это демо: всё хранится в вашем браузере.",loginReq:"Нужен вход",loginHint:"Войдите в личный кабинет, чтобы пользоваться этим разделом.",e_short:"Введите e-mail и пароль (от 6 символов)",e_exists:"Такой e-mail уже зарегистрирован",e_bad:"Неверный e-mail или пароль",feat:"Избранное",ctaT:"Есть вопрос или проблема?",ctaS:"Оставьте заявку — мы решим",tg:"СОВРЕМЕННО|УЮТНО|БЕЗОПАСНО|ДЛЯ СЕМЬИ"},
+tr:{home:"Ana Sayfa",photos:"Fotoğraflar",news:"Duyurular",contacts:"İletişim",map:"Harita",requests:"Talepler",polls:"Anketler",schedule:"Program",fees:"Aidat ve Bütçe",profile:"Profil",
+sub:"Antalya Gazipaşa’da modern bir yaşam kompleksi. Havuz, spor salonu, sauna, çocuk parkı ve huzurlu bir bahçe.",addr:"Adres",aa:"Pazarcı Mah. Hacı Musa Sk. No:64-66, Gazipaşa, Antalya",
+tour:"Fotoğrafları gör",route:"Yol tarifi al",open:"Google Maps’te aç",near:"Yakın çevre",nearHint:"Evin yakınında aramak için dokunun:",
+mgmt:"Site yönetimi",phone:"Telefon",mail:"E-posta",hours:"Çalışma saatleri: Pzt–Cum 09:00–17:00",
+rt:"Yeni talep",rtype:"Tür",rdesc:"Açıklama",rapt:"Daire",send:"Gönder",my:"Taleplerim",none:"Henüz yok",
+r1:"Tesisat",r2:"Elektrik",r3:"Asansör",r4:"Temizlik",r5:"Diğer",saved:"Gönderildi",
+votes:"oy",voted:"Teşekkürler, oyunuz kaydedildi",day:"Bugün",
+fh:"Aylık aidatlar",fy:"Yıllık bütçe",total:"Toplam",pname:"Ad",pap:"Daire No",pph:"Telefon",pem:"E-posta",save:"Kaydet",hello:"Merhaba",demo:"Demo veriler: gerçekleriyle değiştirin.",
+sample:"Örnek veri",login:"Giriş yap",register:"Kayıt ol",password:"Şifre",logout:"Çıkış",signed:"Giriş yapan",how:"Giriş nasıl çalışır",flow:"1) E-posta ve şifrenizi girersiniz → 2) sunucu doğrular ve oturum belirteci (JWT) verir → 3) belirteç her isteğe eklenir → 4) veritabanı yalnızca size ait verileri döndürür (RLS kuralları). Bu bir demodur: her şey tarayıcınızda saklanır.",loginReq:"Giriş gerekli",loginHint:"Bu bölümü kullanmak için kişisel hesabınıza giriş yapın.",e_short:"E-posta ve şifre girin (en az 6 karakter)",e_exists:"Bu e-posta zaten kayıtlı",e_bad:"E-posta veya şifre hatalı",feat:"Öne çıkan",ctaT:"Bir sorunuz mu var?",ctaS:"Talep bırakın, çözelim",tg:"MODERN|HUZURLU|GÜVENLİ|AİLE İÇİN"},
+en:{home:"Home",photos:"Photos",news:"Notices",contacts:"Contacts",map:"Map",requests:"Requests",polls:"Polls",schedule:"Schedule",fees:"Fees & budget",profile:"Profile",
+sub:"A modern residential complex in Gazipaşa, Antalya. Pool, gym, sauna, playground and a cozy courtyard.",addr:"Address",aa:"Pazarcı Mah., Hacı Musa Sk. No:64-66, Gazipaşa, Antalya",
+tour:"View photos",route:"Get directions",open:"Open in Google Maps",near:"Nearby",nearHint:"Tap to search on the map near the building:",
+mgmt:"Management office",phone:"Phone",mail:"Email",hours:"Office hours: Mon–Fri 09:00–17:00",
+rt:"New request",rtype:"Type",rdesc:"Description",rapt:"Apartment",send:"Submit",my:"My requests",none:"Nothing yet",
+r1:"Plumbing",r2:"Electrical",r3:"Elevator",r4:"Cleaning",r5:"Other",saved:"Sent",
+votes:"votes",voted:"Thanks, your vote is counted",day:"Today",
+fh:"Monthly fees",fy:"Annual budget",total:"Total",pname:"Name",pap:"Apartment no.",pph:"Phone",pem:"Email",save:"Save",hello:"Hello",demo:"Demo data: replace with real figures.",
+sample:"Sample data",login:"Log in",register:"Sign up",password:"Password",logout:"Log out",signed:"Signed in as",how:"How sign-in works",flow:"1) You enter email and password → 2) the server checks them and returns a session token (JWT) → 3) the token is sent with every request → 4) the database returns only your own data (RLS rules). This is a demo: everything is stored in your browser.",loginReq:"Sign-in required",loginHint:"Log in to your account to use this section.",e_short:"Enter email and password (6+ characters)",e_exists:"This email is already registered",e_bad:"Wrong email or password",feat:"Featured",ctaT:"Have a question or issue?",ctaS:"Submit a request and we’ll handle it",tg:"MODERN|COZY|SECURE|FAMILY"}};
+var PH=[["https://i.ibb.co/d48MVL62/IMG-6156.jpg","Дом","Bina","Building"],["https://i.ibb.co/kgCNC9yS/IMG-6221.jpg","Лифт","Asansör","Elevator"],["https://i.ibb.co/4gCM1B3h/IMG-6213.jpg","Бассейн","Havuz","Pool"],["https://i.ibb.co/tprtSmdB/IMG-6217.jpg","Спортзал","Spor salonu","Gym"],["https://i.ibb.co/n8Njc61L/IMG-6218.jpg","Сауна с комнатой отдыха","Dinlenme odalı sauna","Sauna with lounge"],["https://i.ibb.co/xKsVc92b/IMG-6215.jpg","Беседка и детская площадка","Çardak ve çocuk parkı","Gazebo & playground"],["https://i.ibb.co/ycKYS64H/IMG-6212.jpg","Стоянка","Otopark","Parking"],["https://i.ibb.co/w2HxXLz/IMG-6216.jpg","Парковка для велосипедов","Bisiklet park yeri","Bicycle parking"],["https://i.ibb.co/FqwGs12d/IMG-6222.jpg","Доска объявлений и информации","Duyuru ve bilgi panosu","Notice & info board"]];
+var NEWS=[["08.12","Отключение воды 10 декабря с 10:00 до 14:00 — плановые работы.","Su kesintisi 10 Aralık 10:00–14:00 arası, planlı çalışma.","Water shutoff on Dec 10, 10:00–14:00 for planned works."],["01.12","Бассейн закрыт на чистку по понедельникам до 12:00.","Havuz pazartesi günleri 12:00’ye kadar temizlik nedeniyle kapalı.","The pool is closed for cleaning on Mondays until 12:00."],["25.11","Просьба парковаться только на своих местах.","Lütfen yalnızca kendi park yerinize park edin.","Please park only in your assigned spots."]];
+var POLLS=[["Когда провести общее собрание?","Genel kurul ne zaman yapılsın?","When should the general meeting be held?",[["Суббота","Cumartesi","Saturday"],["Воскресенье","Pazar","Sunday"],["Будний вечер","Hafta içi akşam","Weekday evening"]]],["Что улучшить в первую очередь?","Öncelikle ne iyileştirilsin?","What to improve first?",[["Озеленение","Peyzaj","Landscaping"],["Освещение","Aydınlatma","Lighting"],["Спортзал","Spor salonu","Gym"]]]];
+var SCH=[["Бассейн","Havuz","Pool","08:00–22:00"],["Спортзал","Spor salonu","Gym","06:00–23:00"],["Сауна","Sauna","Sauna","16:00–22:00"],["Тихие часы","Sessiz saatler","Quiet hours","23:00–07:00"],["Вывоз мусора","Çöp toplama","Waste pickup","Пн/Pzt/Mon · Чт/Per/Thu"],["Приём управляющей","Yönetim ofisi","Management office","09:00–17:00"]];
+var FEES=[["Обслуживание","Bakım","Maintenance",1800],["Уборка","Temizlik","Cleaning",450],["Охрана","Güvenlik","Security",600],["Резервный фонд","Yedek fon","Reserve fund",350]];
+var NEAR=[["🛒","Супермаркет","Market","Supermarket","supermarket"],["💊","Аптека","Eczane","Pharmacy","pharmacy"],["🏥","Больница","Hastane","Hospital","hospital"],["🏖️","Пляж","Plaj","Beach","beach"],["🍽️","Рестораны","Restoranlar","Restaurants","restaurant"],["🚌","Остановка","Durak","Bus stop","bus stop"]];
+var L="ru",IX={ru:1,tr:2,en:3};
+function ld(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function t(k){return T[L][k]}
+/* === DEMO AUTH: illustration of the Supabase flow ===
+ Real project (later):  const sb = supabase.createClient(URL, ANON_KEY)
+  register: await sb.auth.signUp({email, password, options:{data:{apt}}})
+  login:    await sb.auth.signInWithPassword({email, password})
+  session:  (await sb.auth.getSession()).data.session   // JWT, auto-refreshed
+  logout:   await sb.auth.signOut()
+  data:     await sb.from('requests').insert({...})
+  security: SQL policy (RLS)  using (auth.uid() = user_id)  -> each resident sees only own rows
+ Below, the same API shape is mimicked with localStorage. Never store passwords in the browser in production. */
+function hx(s){try{return btoa(unescape(encodeURIComponent(s)))}catch(e){return s}}
+var SES=ld("fp_ses",null),AUTHMODE="login",AUTHERR="";
+var sb={auth:{
+ signUp:function(o){var u=ld("fp_users",{});if(u[o.email])return Promise.resolve({error:{message:"exists"}});u[o.email]={pw:hx(o.password),apt:o.apt};sv("fp_users",u);return sb.auth.signInWithPassword(o)},
+ signInWithPassword:function(o){var u=ld("fp_users",{})[o.email];if(!u||u.pw!=hx(o.password))return Promise.resolve({error:{message:"bad"}});SES={user:{id:"demo-"+hx(o.email).slice(0,8),email:o.email,apt:u.apt},access_token:"demo.jwt.token"};sv("fp_ses",SES);return Promise.resolve({data:{session:SES}})},
+ signOut:function(){SES=null;sv("fp_ses",null);return Promise.resolve({})}
+}};
+function authView(){var lg=AUTHMODE=="login";return'<h2>'+t("profile")+'</h2><div class="card g"><h3>'+t(lg?"login":"register")+'</h3><label>E-mail</label><input id="ae" type="email" autocomplete="email"><label>'+t("password")+'</label><input id="aw" type="password" autocomplete="current-password">'+(lg?'':'<label>'+t("pap")+'</label><input id="ap">')+'<p style="color:#d33;min-height:20px">'+AUTHERR+'</p><button class="btn" id="ago">'+t(lg?"login":"register")+'</button> <button class="btn s" id="asw">'+t(lg?"register":"login")+'</button></div><div class="card g"><h3>'+svg("shield")+' '+t("how")+'</h3><p>'+t("flow")+'</p></div>'}
+function gate(s){return'<h2>'+t(s)+'</h2><div class="card g"><h3>'+svg("lock")+' '+t("loginReq")+'</h3><p style="margin-bottom:12px">'+t("loginHint")+'</p><a class="btn" href="#profile">'+t("login")+'</a></div>'}
+function pick(a,o){return a[IX[L]-1+(o===undefined?1:o)]}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function mapLink(q){return"https://www.google.com/maps/search/"+encodeURIComponent(q)+"/@36.2711,32.3178,15z"}
+var dirs="https://www.google.com/maps/dir/?api=1&destination="+Q+"&travelmode=driving";
+function render(){
+ L=ld("fp_lang",L);document.documentElement.lang=L;
+ document.getElementById("nav").innerHTML=S.map(function(s){return'<a href="#'+s+'" data-s="'+s+'">'+t(s)+'</a>'}).join("");
+ [].forEach.call(document.querySelectorAll("#lg button"),function(b){b.className=b.dataset.l==L?"on":""});
+ var pr=ld("fp_prof",{}),h={};
+ h.home=heroHTML()+
+ '<div class="card g"><h3>'+svg("pin")+' '+t("addr")+'</h3><p>'+t("aa")+'</p></div><div class="grid">'+PH.slice(2,5).map(function(p,i){return ph(p,i+2)}).join("")+'</div>';
+ h.photos='<h2>'+t("photos")+'</h2><div class="grid">'+PH.map(ph).join("")+'</div>';
+ h.news='<h2>'+t("news")+'</h2>'+NEWS.map(function(n){return'<div class="card g"><span class="tag">'+n[0]+'</span><p>'+pick(n)+'</p></div>'}).join("");
+ h.contacts='<h2>'+t("contacts")+'</h2><div class="card g"><h3>'+t("mgmt")+'</h3><div class="row"><span>'+t("addr")+'</span><b>'+ADDR+'</b></div><div class="row"><span>'+t("phone")+'</span><b>+90 000 000 00 00</b></div><div class="row"><span>'+t("mail")+'</span><b>info@fortunaplam.example</b></div><p style="margin-top:10px">'+t("hours")+'</p></div><p>'+t("sample")+'</p>';
+ h.map='<h2>'+t("map")+'</h2><iframe loading="lazy" src="https://www.google.com/maps?q='+Q+'&output=embed" title="map"></iframe><p style="margin-bottom:12px"><a class="btn" target="_blank" rel="noopener" href="'+dirs+'">'+t("route")+'</a> <a class="btn s" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+Q+'">'+t("open")+'</a></p><h2>'+t("near")+'</h2><p style="margin-bottom:10px">'+t("nearHint")+'</p><div class="grid">'+NEAR.map(function(n){return'<a class="card g" style="text-decoration:none;color:var(--tx);margin:0" target="_blank" rel="noopener" href="https://www.google.com/maps/search/'+encodeURIComponent(n[4]+" near "+ADDR)+'"><h3>'+svg(n[4])+' '+pick(n)+'</h3></a>'}).join("")+'</div>';
+ var rq=ld("fp_req",[]);
+ h.requests=!SES?gate("requests"):'<h2>'+t("requests")+'</h2><div class="card g"><h3>'+t("rt")+'</h3><label>'+t("rtype")+'</label><select id="rt">'+[1,2,3,4,5].map(function(i){return'<option>'+t("r"+i)+'</option>'}).join("")+'</select><label>'+t("rapt")+'</label><input id="ra" value="'+esc(pr.apt||"")+'"><label>'+t("rdesc")+'</label><textarea id="rd" rows="3"></textarea><button class="btn" id="rs">'+t("send")+'</button></div><div class="card g"><h3>'+t("my")+'</h3>'+(rq.length?rq.map(function(r){return'<div class="row"><span>'+esc(r.t)+' · '+esc(r.d)+'</span><b>'+r.dt+'</b></div>'}).join(""):'<p>'+t("none")+'</p>')+'</div>';
+ var vt=ld("fp_vote",{});
+ h.polls=!SES?gate("polls"):'<h2>'+t("polls")+'</h2>'+POLLS.map(function(p,pi){var o=p[3],c=ld("fp_cnt"+pi,o.map(function(_,i){return[3,2,1][i]+pi})),tot=c.reduce(function(a,b){return a+b},0);
+  return'<div class="card g"><h3>'+pick(p,0)+'</h3>'+o.map(function(x,i){var pc=Math.round(c[i]/tot*100);return vt[pi]==null?'<button class="opt" data-p="'+pi+'" data-o="'+i+'">'+pick(x,0)+'</button>':'<div>'+pick(x,0)+' — '+pc+'%</div><div class="bar"><i style="width:'+pc+'%"></i></div>'}).join("")+'<p>'+tot+' '+t("votes")+(vt[pi]!=null?' · '+t("voted"):'')+'</p></div>'}).join("");
+ h.schedule='<h2>'+t("schedule")+'</h2><div class="card g">'+SCH.map(function(s){return'<div class="row"><span>'+pick(s,0)+'</span><b>'+s[3]+'</b></div>'}).join("")+'</div><p>'+t("demo")+'</p>';
+ var tt=FEES.reduce(function(a,f){return a+f[3]},0);
+ h.fees='<h2>'+t("fees")+'</h2><div class="card g"><h3>'+t("fh")+'</h3>'+FEES.map(function(f){return'<div class="row"><span>'+pick(f,0)+'</span><b>'+f[3]+' ₺</b></div>'}).join("")+'<div class="row"><b>'+t("total")+'</b><b>'+tt+' ₺</b></div></div><div class="card g"><h3>'+t("fy")+'</h3><div class="row"><span>'+t("total")+'</span><b>'+tt*12+' ₺</b></div></div><p>'+t("demo")+'</p>';
+ h.profile=!SES?authView():'<h2>'+t("profile")+'</h2><div class="card g">'+(pr.name?'<h3>'+t("hello")+', '+esc(pr.name)+'!</h3>':'')+'<label>'+t("pname")+'</label><input id="pn" value="'+esc(pr.name||"")+'"><label>'+t("pap")+'</label><input id="pa" value="'+esc(pr.apt||"")+'"><label>'+t("pph")+'</label><input id="pp" value="'+esc(pr.ph||"")+'"><label>'+t("pem")+'</label><input id="pe" value="'+esc(pr.em||"")+'"><button class="btn" id="ps">'+t("save")+'</button> <button class="btn s" id="lo">'+t("logout")+'</button><p style="margin-top:10px">'+t("signed")+': '+esc(SES.user.email)+'</p></div>';
+ dk();document.getElementById("m").innerHTML=S.map(function(s){return'<section id="s-'+s+'">'+h[s]+'</section>'}).join("");
+ show();
+}
+var FI=0;function cnt(){return("0"+(FI+1)).slice(-2)+" / 0"+PH.length}
+function fiSet(d){FI=(FI+PH.length+d)%PH.length;var p=PH[FI],i=document.getElementById("fimg");if(!i)return;i.style.backgroundImage="url("+p[0]+")";document.getElementById("ftit").textContent=pick(p);document.getElementById("fcnt").textContent=cnt()}
+function dk(){var s=(location.hash||"#home").slice(1);[].forEach.call(document.querySelectorAll(".dock a"),function(a){a.className=a.dataset.s==s?"on":"";a.title=t(a.dataset.s);a.innerHTML=svg(IK[a.dataset.s])})}
+function heroHTML(){var p=PH[FI],ic=["🏊","🏋️","🧖"];return'<div class="hero2"><div class="hbg" style="background-image:url('+PH[0][0]+')"></div><div class="htop"><div class="hp g"><span class="eb">GAZİPAŞA — ANTALYA</span><h1>FORTUNA <em>PLAM</em></h1><p>'+t("sub")+'</p><div class="hb"><a class="btn" href="#photos">'+t("tour")+' →</a><a class="btn s" target="_blank" rel="noopener" href="'+dirs+'">'+t("route")+'</a></div></div><ul class="tgs g">'+t("tg").split("|").map(function(x){return'<li>'+x+'</li>'}).join("")+'</ul></div><div class="hbot"><div class="fc g"><div class="fi" id="fimg" style="background-image:url('+p[0]+')"></div><div><small>'+t("feat")+' · <span id="fcnt">'+cnt()+'</span></small><h3 id="ftit">'+pick(p)+'</h3></div><div class="fn"><button data-fi="-1" aria-label="prev">←</button><button data-fi="1" aria-label="next">→</button></div></div><div class="st g">'+[2,3,4].map(function(i,k){return'<div><b>'+ICN[k]+'</b>'+pick(PH[i])+'</div>'}).join("")+'</div><a class="cta g" href="#requests"><h3>'+t("ctaT")+'</h3><span>'+t("ctaS")+' →</span></a></div></div>'}
+var IC={home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',image:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 9"/>',bell:'<path d="M6 16v-5a6 6 0 0112 0v5l1.5 2h-15z"/><path d="M10 21h4"/>',pin:'<path d="M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"/>',pool:'<path d="M3 17c2 0 2-1.5 4.5-1.5S10 17 12 17s2.5-1.5 4.5-1.5S19 17 21 17"/><path d="M3 21c2 0 2-1.5 4.5-1.5S10 21 12 21s2.5-1.5 4.5-1.5S19 21 21 21"/><circle cx="15" cy="6" r="2"/><path d="M5 12l5-3 3 2 3-2"/>',gym:'<path d="M6 7v10M3.5 9v6M18 7v10M20.5 9v6M6 12h12"/>',sauna:'<path d="M8 3c-1.5 2 1.5 3 0 5M12 3c-1.5 2 1.5 3 0 5M16 3c-1.5 2 1.5 3 0 5"/><path d="M4 13h16v3a4 4 0 01-4 4H8a4 4 0 01-4-4z"/>',supermarket:'<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M3 4h3l2.5 11H19l2-8H7"/>',pharmacy:'<rect x="2.5" y="8.5" width="19" height="7" rx="3.5" transform="rotate(-45 12 12)"/><path d="M9 9l6 6"/>',hospital:'<path d="M4 21V6a2 2 0 012-2h12a2 2 0 012 2v15"/><path d="M2 21h20"/><path d="M12 8v5M9.5 10.5h5"/><path d="M10 21v-4h4v4"/>',beach:'<path d="M3 12a9 9 0 0118 0z"/><path d="M12 12v8"/><path d="M4 21c2 0 2-1 4-1s2 1 4 1 2-1 4-1 2 1 4 1"/>',restaurant:'<path d="M7 3v8M5 3v5a2 2 0 004 0V3M7 11v10"/><path d="M17 21V3c-2 1-3 4-3 8h3"/>','bus stop':'<rect x="4" y="3" width="16" height="15" rx="3"/><path d="M4 12h16"/><circle cx="8" cy="15" r=".6"/><circle cx="16" cy="15" r=".6"/><path d="M6 18v2M18 18v2"/>',lock:'<rect x="5" y="11" width="14" height="10" rx="3"/><path d="M8 11V8a4 4 0 018 0v3"/>',shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>'};
+function svg(n){return'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(IC[n]||"")+'</svg>'}
+var IK={home:"home",photos:"image",news:"bell",map:"pin",profile:"user"},ICN=[svg("pool"),svg("gym"),svg("sauna")];
+function ph(p,i){return'<div class="ph" data-u="'+p[0]+'"><img loading="lazy" src="'+p[0]+'" alt="'+pick(p)+'" onerror="this.style.display=\'none\'"><span>'+pick(p)+'</span></div>'}
+function show(){var s=(location.hash||"#home").slice(1);if(S.indexOf(s)<0)s="home";
+ [].forEach.call(document.querySelectorAll("section"),function(e){e.className=e.id=="s-"+s?"on":""});
+ [].forEach.call(document.querySelectorAll("nav a"),function(a){a.className=a.dataset.s==s?"on":"";if(a.dataset.s==s&&a.scrollIntoView)a.scrollIntoView({inline:"center",block:"nearest"})});window.scrollTo(0,0)}
+window.addEventListener("hashchange",show);window.addEventListener("hashchange",dk);
+document.addEventListener("click",function(e){var x=e.target,b;
+ if(b=x.closest("#lg button")){sv("fp_lang",b.dataset.l);render();return}
+ if(x.closest("#th")){var r=document.documentElement,d=r.dataset.theme=="dark"||(r.dataset.theme!="light"&&matchMedia("(prefers-color-scheme:dark)").matches);r.dataset.theme=d?"light":"dark";return}
+ if(b=x.closest(".ph")){var lb=document.getElementById("lb");lb.querySelector('img').src=b.dataset.u;lb.style.display="flex";return}
+ if(x.closest("#lb")){document.getElementById("lb").style.display="none";return}
+ if(b=x.closest(".opt")){var pi=b.dataset.p,o=+b.dataset.o,c=ld("fp_cnt"+pi,POLLS[pi][3].map(function(_,i){return[3,2,1][i]+(+pi)}));c[o]++;sv("fp_cnt"+pi,c);var v=ld("fp_vote",{});v[pi]=o;sv("fp_vote",v);render();location.hash="polls";return}
+ if(x.closest("#rs")){var d=document.getElementById("rd").value.trim();if(!d)return;var q=ld("fp_req",[]);q.unshift({t:document.getElementById("rt").value,d:d,dt:new Date().toLocaleDateString(L)});sv("fp_req",q);render();return}
+ if(b=x.closest("[data-fi]")){fiSet(+b.dataset.fi);return}
+ if(x.closest("#asw")){AUTHMODE=AUTHMODE=="login"?"reg":"login";AUTHERR="";render();return}
+ if(x.closest("#ago")){var o={email:ae.value.trim(),password:aw.value,apt:window.ap?ap.value:""},fn=AUTHMODE=="login"?sb.auth.signInWithPassword:sb.auth.signUp;if(!o.email||o.password.length<6){AUTHERR=t("e_short");render();return}fn(o).then(function(r){AUTHERR=r.error?t(r.error.message=="exists"?"e_exists":"e_bad"):"";if(!r.error){var p=ld("fp_prof",{});p.apt=p.apt||SES.user.apt;p.em=SES.user.email;sv("fp_prof",p)}render()});return}
+ if(x.closest("#lo")){sb.auth.signOut().then(render);return}
+ if(x.closest("#ps")){sv("fp_prof",{name:pn.value,apt:pa.value,ph:pp.value,em:pe.value});render();}
+});
+render();
+document.addEventListener("pointermove",function(e){var g=e.target.closest&&e.target.closest(".g");if(g){var r=g.getBoundingClientRect();g.style.setProperty("--mx",(e.clientX-r.left)+"px");g.style.setProperty("--my",(e.clientY-r.top)+"px")}});
+setInterval(function(){if(!location.hash||location.hash=="#home")fiSet(1)},5500);
+</script>
+</body>
+</html>
