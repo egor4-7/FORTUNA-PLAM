@@ -1,182 +1,2971 @@
 <!DOCTYPE html>
-<html lang="ru" data-theme="light">
+<html lang="ru">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>FORTUNA PLAM</title>
+<title>Fortuna Park — сайт ЖК</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#fff6e4;--top:#d9f3ff;--card:#fff;--tx:#0b2a3d;--mu:#4d6b80;--bd:#d6ecf5;--inp:#eef8fc;--ink:#0b2a3d;--b2:#fff;--coral:#ff6b57;--sun:#ffc933;--teal:#12c2b3}
-:root[data-theme="dark"]{--bg:#06223a;--top:#0a3558;--card:#0e3555;--tx:#eaf6ff;--mu:#9cc0d9;--bd:rgba(255,255,255,.14);--inp:rgba(255,255,255,.08);--b2:rgba(255,255,255,.14);--ink:#eaf6ff}
-*{box-sizing:border-box;margin:0}html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{font-family:Outfit,system-ui,-apple-system,"Segoe UI",sans-serif;background:linear-gradient(180deg,var(--top) 0,var(--bg) 520px) var(--bg);color:var(--tx);min-height:100vh;overflow-x:hidden}
-.ic{width:1.15em;height:1.15em;vertical-align:-.2em;flex:none}
-header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;margin:10px auto;max-width:1120px;padding:10px 16px;display:flex;align-items:center;gap:10px;background:var(--card);border-radius:99px;box-shadow:0 8px 28px rgba(18,120,180,.2)}
-.logo{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.06em;font-size:16px;color:var(--tx);text-decoration:none;white-space:nowrap}.logo b{color:var(--coral)}.logo::before{content:"";width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3a8,var(--sun));box-shadow:0 0 0 5px rgba(255,201,51,.3)}
-nav{margin-left:auto}nav button{border:0;background:var(--teal);color:#fff;font:inherit;font-weight:700;padding:10px 18px;border-radius:99px;cursor:pointer;display:flex;gap:8px;align-items:center;transition:.25s}nav button:hover{transform:scale(1.06)}
-.lg{display:flex;background:var(--inp);border-radius:99px;padding:3px}.lg button{border:0;background:transparent;color:var(--mu);padding:7px 11px;border-radius:99px;font-weight:800;font-size:12px;cursor:pointer}.lg button.on{background:var(--teal);color:#fff}.th{border:0;background:var(--inp);color:var(--tx);width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:15px}
-main{max-width:1120px;margin:0 auto;padding:6px 12px 60px}
-section{display:none;animation:in .5s ease}section.on{display:block}@keyframes in{from{opacity:0;transform:translateY(14px)}}@keyframes up{from{opacity:0;transform:translateY(24px) scale(.95)}}
-h1,h2,h3{font-weight:800}h2{font-size:clamp(30px,5vw,44px);margin:14px 0 18px;letter-spacing:-.02em}h2::after{content:"";display:block;width:64px;height:8px;border-radius:9px;margin-top:8px;background:linear-gradient(90deg,var(--coral),var(--sun))}h3{font-size:17px;margin-bottom:6px}
-p,li{color:var(--mu);line-height:1.55;font-size:15px}
-.card,.g{background:var(--card);border-radius:28px;box-shadow:0 10px 30px rgba(20,110,170,.13)}.card{padding:20px;margin-bottom:14px}
-.btn{display:inline-flex;align-items:center;gap:8px;border:0;background:var(--coral);color:#fff;padding:13px 24px;border-radius:99px;font:inherit;font-weight:700;font-size:15px;text-decoration:none;cursor:pointer;box-shadow:0 10px 20px rgba(255,107,87,.35);transition:.25s}.btn:hover{transform:translateY(-3px) scale(1.04)}.btn.s{background:var(--b2);color:var(--ink);box-shadow:0 8px 18px rgba(0,80,140,.18)}.hcta{padding:10px 20px;font-size:14px;white-space:nowrap}
-.tag{display:inline-block;font-size:12px;font-weight:700;padding:4px 12px;border-radius:99px;background:var(--coral);color:#fff;margin-bottom:8px}
-.row{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:2px dashed var(--bd);font-size:15px}.row:last-child{border:0}.row b{color:var(--tx)}
-.bar{height:10px;border-radius:9px;background:var(--bd);overflow:hidden;margin:4px 0 10px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--sun));transition:width .6s}
-.opt{width:100%;text-align:left;margin:5px 0;background:var(--inp);color:var(--tx);border:2px solid var(--bd);padding:12px;border-radius:16px;font:inherit;cursor:pointer;transition:.2s}.opt:hover{border-color:var(--teal);transform:translateX(4px)}
-input,select,textarea{width:100%;padding:12px 14px;margin:5px 0 10px;border-radius:16px;border:2px solid var(--bd);background:var(--inp);color:var(--tx);font:inherit}label{font-size:13px;font-weight:600;color:var(--mu)}
-iframe{width:100%;height:300px;border:0;border-radius:24px;margin-bottom:12px;background:var(--inp)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}.grid>*{animation:up .7s both}.grid>*:nth-child(2){animation-delay:.08s}.grid>*:nth-child(3){animation-delay:.16s}.grid>*:nth-child(n+4){animation-delay:.24s}
-.ph{position:relative;aspect-ratio:4/3;border-radius:28px;overflow:hidden;cursor:pointer;background:linear-gradient(135deg,#7fd6ff,#ffe29a);transition:.35s}.ph:hover{rotate:-1.5deg;scale:1.03}.ph img{width:100%;height:100%;object-fit:cover;display:block}.ph span{position:absolute;left:12px;bottom:12px;background:#fff;color:#0b2a3d;padding:6px 14px;border-radius:99px;font-weight:700;font-size:13px}
-#s-photos .grid{grid-template-columns:repeat(4,1fr);grid-auto-rows:190px}#s-photos .ph{aspect-ratio:auto}#s-photos .ph:nth-child(1){grid-column:span 2;grid-row:span 2}#s-photos .ph:nth-child(6){grid-column:span 2}
-#lb{position:fixed;inset:0;z-index:50;background:rgba(0,30,50,.75);backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center;padding:16px}#lb img{max-width:100%;max-height:85vh;border-radius:20px}
-.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin:22px 0}.tl{display:block;background:linear-gradient(145deg,var(--c),color-mix(in srgb,var(--c) 65%,#fff));color:#fff;border-radius:28px;padding:24px 12px;text-align:center;font-weight:700;font-size:15px;text-decoration:none;box-shadow:0 12px 24px color-mix(in srgb,var(--c) 40%,transparent);transition:.3s;animation:up .7s both;animation-delay:calc(var(--i)*.06s)}.tl .ic{width:38px;height:38px;display:block;margin:0 auto 10px}.tl:hover{transform:translateY(-6px) rotate(-2deg)}
-#ln{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;padding:20px;background:linear-gradient(160deg,rgba(14,165,255,.93),rgba(255,201,51,.93));backdrop-filter:blur(20px)}:root[data-theme="dark"] #ln{background:linear-gradient(160deg,rgba(7,26,58,.96),rgba(255,120,80,.9))}#ln.on{display:flex;animation:in .4s ease}.lg2{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px;max-width:780px;width:100%}
-.sky{position:relative;border-radius:44px;overflow:hidden;margin-top:6px;min-height:min(86vh,720px);background:linear-gradient(180deg,#0ea5ff 0%,#4cc9f0 55%,#ffe29a 100%);color:#fff;padding:clamp(24px,4vw,56px) clamp(22px,4vw,56px) 140px;box-shadow:0 30px 60px rgba(30,140,200,.3);display:flex;align-items:center}:root[data-theme="dark"] .sky{background:linear-gradient(180deg,#071a3a,#1b3f7a 55%,#ff9a6b)}
-.sun{position:absolute;right:10%;top:6%;width:clamp(120px,22vw,260px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 40% 40%,#fff8c4,#ffd23f 60%,#ffb703);box-shadow:0 0 0 24px rgba(255,235,120,.25),0 0 0 60px rgba(255,235,120,.14),0 0 120px 40px rgba(255,220,90,.55);animation:pulse 6s ease-in-out infinite}@keyframes pulse{50%{transform:scale(1.07)}}
-.cloud{position:absolute;height:46px;width:140px;border-radius:99px;background:rgba(255,255,255,.85);animation:drift 45s linear infinite}.cloud::before,.cloud::after{content:"";position:absolute;background:inherit;border-radius:50%}.cloud::before{width:60px;height:60px;left:22px;top:-26px}.cloud::after{width:44px;height:44px;left:70px;top:-16px}.c1{top:12%;left:-180px}.c2{top:32%;left:-180px;scale:.7;animation-duration:70s;animation-delay:-30s}@keyframes drift{to{transform:translateX(calc(100vw + 360px))}}
-.palm{position:absolute;left:-10px;bottom:100px;width:clamp(120px,18vw,220px);overflow:visible;transform-origin:50% 100%;animation:sway 5s ease-in-out infinite alternate;pointer-events:none}@keyframes sway{from{transform:rotate(-5deg)}to{transform:rotate(6deg)}}
-.wv{position:absolute;left:-5%;bottom:-1px;width:110%;height:120px;pointer-events:none;animation:wv 7s ease-in-out infinite alternate}.w1{fill:#7fe3e0;opacity:.75;height:140px}.w2{fill:var(--bg);animation-duration:9s;animation-direction:alternate-reverse}@keyframes wv{from{transform:translateX(-3%)}to{transform:translateX(3%)}}
-.hw{position:relative;z-index:2;display:grid;grid-template-columns:1.15fr .85fr;gap:30px;align-items:center;width:100%}
-.eb{display:inline-flex;gap:8px;align-items:center;background:rgba(255,255,255,.28);padding:7px 14px;border-radius:99px;font-weight:700;font-size:13px;letter-spacing:.12em}
-.ht h1{font-size:clamp(46px,8.5vw,104px);line-height:.95;letter-spacing:-.03em;margin:16px 0;text-shadow:0 6px 24px rgba(0,80,140,.3)}.ht h1 em{font-style:normal;color:#ffe066;white-space:nowrap}.ht p{color:#06324d;font-weight:500;max-width:480px;font-size:17px;margin-bottom:22px}:root[data-theme="dark"] .ht p{color:#fff}
-.hb{display:flex;gap:12px;flex-wrap:wrap}.chips{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}.chip{display:flex;align-items:center;gap:8px;background:#fff;color:#0b2a3d;padding:10px 16px;border-radius:99px;font-weight:700;font-size:14px;box-shadow:0 10px 20px rgba(0,90,150,.2);animation:bob 4s ease-in-out infinite}.chip:nth-child(2){animation-delay:-1.3s}.chip:nth-child(3){animation-delay:-2.6s}.chip .ic{color:var(--coral);width:20px;height:20px}@keyframes bob{50%{transform:translateY(-8px)}}
-.pol{background:#fff;color:#0b2a3d;padding:14px 14px 18px;border-radius:26px;rotate:3deg;box-shadow:0 30px 50px rgba(0,60,110,.35);justify-self:center;width:min(100%,420px);transition:transform .35s,rotate .4s}.pol:hover{rotate:0deg}.fi{width:100%;height:clamp(220px,32vw,330px);border-radius:16px;background:#bfe6f5 center/cover}.pf{display:flex;align-items:center;gap:10px;margin-top:12px}.pf>div:first-child{flex:1}.pf small{color:#6b8da3;font-weight:600}.pf h3{margin:0;color:#0b2a3d}.fn{display:flex;gap:6px}.fn button{width:40px;height:40px;border-radius:50%;border:0;background:#e6f6ff;color:#0b2a3d;font-size:16px;cursor:pointer}.fn button:last-child{background:var(--coral);color:#fff}
-@media(max-width:899px){.hw{grid-template-columns:1fr}.sky{min-height:auto;padding-bottom:120px}.hcta{display:none}#s-photos .grid{grid-template-columns:repeat(2,1fr);grid-auto-rows:150px}#s-photos .ph:nth-child(1){grid-column:span 2}.palm{opacity:.85}}
+:root {
+  --ink: #241914;
+  --sand: #fbf5ea;
+  --muted: #e6d7c3;
+  --white: #ffffff;
+  --glass: rgba(255, 248, 238, 0.13);
+  --glass-soft: rgba(255, 248, 238, 0.08);
+  --glass-dark: rgba(36, 25, 20, 0.56);
+  --line: rgba(255, 248, 238, 0.28);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  height: 100dvh;
+  margin: 0;
+  overflow: hidden;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  font-family: "Instrument Sans", system-ui, -apple-system, sans-serif;
+  color: var(--white);
+  background: var(--ink);
+  padding-top: env(safe-area-inset-top, 0px);
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input, textarea, select, a {
+  font: inherit;
+  color: var(--white);
+}
+
+button {
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--white);
+  outline-offset: 2px;
+}
+
+#bg {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+  transition: background 0.5s ease;
+}
+
+#bg.eve {
+  background:
+    radial-gradient(circle at 18% 16%, rgba(235, 152, 92, 0.28), transparent 46%),
+    radial-gradient(circle at 84% 78%, rgba(196, 118, 74, 0.22), transparent 52%),
+    linear-gradient(155deg, #322119 0%, #221611 56%, #170f0c 100%);
+}
+
+#bg.day {
+  background:
+    radial-gradient(circle at 22% 14%, rgba(255, 224, 174, 0.42), transparent 48%),
+    radial-gradient(circle at 82% 82%, rgba(224, 158, 102, 0.28), transparent 52%),
+    linear-gradient(155deg, #6e4a34 0%, #4b3223 56%, #312016 100%);
+}
+
+#bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: background 0.5s ease;
+}
+
+#bg.eve::after {
+  background: linear-gradient(180deg, rgba(24, 15, 11, 0.35), rgba(16, 10, 7, 0.68));
+}
+
+#bg.day::after {
+  background: linear-gradient(180deg, rgba(96, 63, 42, 0.16), rgba(46, 29, 19, 0.38));
+}
+
+header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 22px 8px;
+  z-index: 5;
+}
+
+.brand-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 8px 4px 2px;
+  border-radius: 14px;
+  text-align: left;
+  min-width: 0;
+  color: var(--white);
+}
+
+.brand-mark {
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  font-family: "Fraunces", Georgia, serif;
+  font-size: 16px;
+  color: var(--white);
+  background: linear-gradient(135deg, rgba(255, 248, 238, 0.24), rgba(255, 248, 238, 0.08));
+  border: 1px solid var(--line);
+}
+
+header b {
+  font-family: "Fraunces", Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(19px, 2.3vw, 24px);
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+  display: block;
+  color: var(--white);
+}
+
+.brand-sub {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.seg {
+  display: inline-flex;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--glass);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  flex: none;
+}
+
+.seg button {
+  color: var(--white);
+  padding: 7px 15px;
+  border-radius: 10px;
+  font-size: 13px;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.seg button.on {
+  background: var(--white);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.lang button {
+  padding: 6px 11px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+nav.bottom-nav {
+  position: fixed;
+  z-index: 8;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  gap: 4px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: rgba(36, 25, 20, 0.64);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.42);
+  max-width: calc(100vw - 20px);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+nav.bottom-nav::-webkit-scrollbar {
+  display: none;
+}
+
+.tab {
+  color: var(--white);
+  padding: 10px 14px;
+  border-radius: 16px;
+  font-size: 13px;
+  white-space: nowrap;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.tab.on {
+  background: var(--white);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+main {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  padding: 10px 22px calc(92px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  touch-action: pan-y;
+}
+
+.view {
+  display: none;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(10px) scale(0.992);
+  transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.view.on {
+  display: grid;
+}
+
+.view.vis {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+#home {
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 36px;
+  align-items: center;
+}
+
+h1 {
+  font-family: "Fraunces", Georgia, serif;
+  font-weight: 300;
+  font-size: clamp(28px, min(5.4vw, 6.6vh), 68px);
+  line-height: 1.06;
+  letter-spacing: -0.025em;
+  margin: 0 0 18px;
+  color: var(--white);
+}
+
+#home p {
+  color: var(--muted);
+  font-size: clamp(14px, 2.1vh, 18px);
+  line-height: 1.55;
+  margin: 0 0 22px;
+  max-width: 560px;
+}
+
+.home-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.pill-btn {
+  padding: 9px 15px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--glass);
+  color: var(--white);
+  backdrop-filter: blur(14px);
+  font-size: 13px;
+  font-weight: 500;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.pill-btn:hover {
+  background: rgba(255, 255, 255, 0.22);
+  border-color: var(--white);
+}
+
+#arch {
+  position: relative;
+  height: 100%;
+  max-height: min(520px, 100%);
+  width: 100%;
+  max-width: 560px;
+  justify-self: end;
+  border-radius: 34px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.36);
+  transition: background 0.45s ease;
+}
+
+#arch.eve {
+  background:
+    radial-gradient(circle at 75% 18%, rgba(235, 152, 92, 0.32), transparent 52%),
+    linear-gradient(160deg, #4b3223 0%, #2c1d15 65%, #1a110c 100%);
+}
+
+#arch.day {
+  background:
+    radial-gradient(circle at 72% 18%, rgba(255, 226, 178, 0.46), transparent 55%),
+    linear-gradient(160deg, #875c40 0%, #563927 68%, #342217 100%);
+}
+
+.arch-inner {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 20px;
+}
+
+.arch-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.arch-tag {
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--white);
+  background: rgba(36, 25, 20, 0.58);
+  border: 1px solid var(--line);
+  backdrop-filter: blur(12px);
+}
+
+.arch-card {
+  margin: auto 0;
+  padding: 22px;
+  border-radius: 24px;
+  background: rgba(36, 25, 20, 0.48);
+  border: 1px solid rgba(255, 248, 238, 0.22);
+  backdrop-filter: blur(12px);
+}
+
+.arch-card h2 {
+  font-family: "Fraunces", Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(20px, 2.8vh, 28px);
+  margin: 0 0 8px;
+  color: var(--white);
+}
+
+.arch-card span {
+  display: block;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+#photos {
+  gap: 12px;
+  grid-template-columns: repeat(12, 1fr);
+  grid-template-rows: 1fr 1fr;
+}
+
+.ph {
+  position: relative;
+  border-radius: 22px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  padding: 14px;
+  min-height: 0;
+  text-align: left;
+  display: flex;
+  align-items: flex-end;
+  color: var(--white);
+  background:
+    radial-gradient(circle at 82% 16%, rgba(235, 152, 92, 0.24), transparent 55%),
+    linear-gradient(150deg, rgba(255, 248, 238, 0.16), rgba(36, 25, 20, 0.76));
+  backdrop-filter: blur(14px);
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.ph:hover {
+  transform: translateY(-2px);
+  border-color: var(--white);
+}
+
+.ph span {
+  padding: 7px 13px;
+  border-radius: 12px;
+  color: var(--white);
+  background: rgba(36, 25, 20, 0.68);
+  border: 1px solid var(--line);
+  backdrop-filter: blur(10px);
+  font-size: clamp(12px, 1.8vh, 15px);
+}
+
+.w { grid-column: span 6; }
+.h { grid-column: span 3; }
+.t { grid-column: span 4; }
+
+.sec-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+  flex: none;
+}
+
+.sec-title {
+  font-family: "Fraunces", Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(22px, 3vh, 32px);
+  margin: 0;
+  color: var(--white);
+}
+
+.panel-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 26px;
+  background: var(--glass-dark);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  padding: 18px 20px 24px;
+}
+
+.btn-accent {
+  padding: 9px 15px;
+  border-radius: 13px;
+  background: var(--white);
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 13px;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.2s ease;
+}
+
+.btn-accent:hover {
+  opacity: 0.9;
+}
+
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.flt-btn {
+  padding: 7px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--glass);
+  color: var(--white);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.flt-btn.on {
+  background: var(--white);
+  color: var(--ink);
+  border-color: var(--white);
+  font-weight: 600;
+}
+
+.stack-view {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.notice-row {
+  padding: 14px 16px;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: var(--glass);
+  margin-bottom: 10px;
+}
+
+.notice-row:last-child {
+  margin-bottom: 0;
+}
+
+.notice-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.notice-badge {
+  padding: 3px 9px;
+  border-radius: 999px;
+  color: var(--white);
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid var(--line);
+  font-weight: 600;
+  font-size: 11px;
+}
+
+.notice-badge.done {
+  background: var(--white);
+  color: var(--ink);
+}
+
+.notice-row h3 {
+  margin: 0 0 6px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--white);
+}
+
+.notice-row p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.5;
+  white-space: pre-line;
+}
+
+.notice-att-img {
+  margin-top: 10px;
+  max-width: 100%;
+  max-height: 200px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  display: block;
+  object-fit: cover;
+}
+
+.notice-att-file {
+  margin-top: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--glass-soft);
+  font-size: 12px;
+  color: var(--white);
+  text-decoration: none;
+}
+
+.contacts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.contact-card {
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--glass);
+  padding: 15px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.contact-role {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--white);
+  font-weight: 600;
+}
+
+.contact-name {
+  font-size: 15px;
+  font-weight: 600;
+  margin: 3px 0;
+  color: var(--white);
+}
+
+.contact-info {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.contact-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.mini-btn {
+  padding: 7px 12px;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  background: var(--glass-soft);
+  color: var(--white);
+  font-size: 12px;
+  font-weight: 500;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.mini-btn:hover,
+.mini-btn.on {
+  background: var(--white);
+  color: var(--ink);
+  border-color: var(--white);
+}
+
+.nearby-split {
+  display: grid;
+  grid-template-columns: 1.15fr 0.95fr;
+  gap: 14px;
+  height: 100%;
+  min-height: 0;
+}
+
+.map-card {
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--glass-dark);
+  backdrop-filter: blur(20px);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.gmap-frame-wrap {
+  flex: 1;
+  min-height: 180px;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: rgba(24, 15, 11, 0.65);
+}
+
+.gmap-frame-wrap iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+
+.map-footer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.places-panel {
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--glass-dark);
+  backdrop-filter: blur(20px);
+  padding: 16px 18px 22px;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.place-card {
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--glass);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.place-card:last-child {
+  margin-bottom: 0;
+}
+
+.place-title {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 2px;
+  color: var(--white);
+}
+
+.place-meta {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.poll-opt {
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--glass-soft);
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.poll-opt.voted {
+  border-color: var(--white);
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.poll-opt-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.poll-bar {
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+
+.poll-bar i {
+  display: block;
+  height: 100%;
+  background: var(--white);
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+
+.kpi-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.kpi-card {
+  padding: 13px 14px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--glass);
+}
+
+.kpi-lbl {
+  font-size: 11px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.kpi-val {
+  font-family: "Fraunces", Georgia, serif;
+  font-size: clamp(18px, 2.4vw, 24px);
+  margin-top: 4px;
+  color: var(--white);
+}
+
+#profile {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+  justify-items: center;
+}
+
+.profile-single-card {
+  width: min(640px, 100%);
+  height: 100%;
+  border: 1px solid var(--line);
+  border-radius: 26px;
+  background: var(--glass-dark);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  padding: 20px 22px 26px;
+  overflow-y: auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.profile-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.profile-top h2 {
+  font-family: "Fraunces", Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(22px, 3vh, 30px);
+  margin: 0;
+  color: var(--white);
+}
+
+.auth-box {
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--glass-soft);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.auth-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.auth-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.field-col {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.field-col label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.input-ctl {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: rgba(24, 15, 11, 0.58);
+  color: var(--white);
+  font-size: 14px;
+}
+
+.input-ctl::placeholder {
+  color: rgba(255, 248, 238, 0.52);
+}
+
+.input-ctl[readonly] {
+  background: rgba(255, 248, 238, 0.06);
+  opacity: 0.92;
+}
+
+#toast {
+  position: fixed;
+  z-index: 30;
+  left: 50%;
+  bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  padding: 11px 18px;
+  border-radius: 14px;
+  background: rgba(36, 25, 20, 0.94);
+  border: 1px solid var(--line);
+  color: var(--white);
+  font-size: 13px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+  max-width: calc(100vw - 28px);
+  text-align: center;
+}
+
+#toast.on {
+  opacity: 1;
+}
+
+.modal-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(16, 10, 7, 0.8);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  opacity: 0;
+  transition: opacity 0.22s ease;
+}
+
+.modal-bg.open {
+  display: flex;
+  opacity: 1;
+}
+
+.modal-card {
+  width: min(820px, 100%);
+  max-height: 86vh;
+  overflow-y: auto;
+  border-radius: 26px;
+  border: 1px solid var(--line);
+  background: rgba(36, 25, 20, 0.96);
+  color: var(--white);
+  padding: 22px 24px;
+}
+
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.modal-head h3 {
+  font-family: "Fraunces", Georgia, serif;
+  font-weight: 400;
+  font-size: 22px;
+  margin: 0;
+  color: var(--white);
+}
+
+.btn-close {
+  padding: 8px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--glass);
+  color: var(--white);
+  font-size: 13px;
+}
+
+.lb-stage {
+  aspect-ratio: 16 / 10;
+  max-height: 64vh;
+  width: 100%;
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  background:
+    radial-gradient(circle at 78% 18%, rgba(235, 152, 92, 0.34), transparent 55%),
+    linear-gradient(155deg, #563927 0%, #2c1d15 65%, #180f0a 100%);
+}
+
+@media (max-width: 860px) {
+  header {
+    padding: 12px 14px 6px;
+  }
+  .brand-sub {
+    display: none;
+  }
+  main {
+    padding: 10px 14px calc(86px + env(safe-area-inset-bottom, 0px));
+  }
+  .tab {
+    padding: 9px 11px;
+    font-size: 12.5px;
+  }
+  .seg button {
+    padding: 6px 12px;
+    font-size: 12px;
+  }
+  #home {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 14px;
+    align-items: stretch;
+  }
+  #arch {
+    max-width: none;
+    justify-self: stretch;
+    border-radius: 24px;
+  }
+  .arch-inner {
+    padding: 14px;
+  }
+  #photos {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .w, .t:last-child {
+    grid-column: span 2;
+  }
+  .h, .t {
+    grid-column: span 1;
+  }
+  .contacts-grid,
+  .nearby-split,
+  .kpi-row {
+    grid-template-columns: 1fr;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    padding-bottom: 12px;
+  }
+  .map-card {
+    min-height: 290px;
+    flex: none;
+  }
+  .places-panel {
+    overflow: visible;
+    flex: none;
+  }
+  .profile-single-card {
+    padding: 16px 16px 24px;
+  }
+  .auth-row-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
 </style>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap">
 </head>
 <body>
-<header><a class="logo" href="#home">FORTUNA <b>PLAM</b></a><nav id="nav"></nav><a class="btn hcta" id="hc" href="#requests"></a><div class="lg" id="lg"><button data-l="ru">RU</button><button data-l="tr">TR</button><button data-l="en">EN</button></div><button class="th" id="th" aria-label="theme">◐</button></header>
-<main id="m"></main>
-<div id="ln"></div><div id="lb"><img alt=""></div>
+<div id="bg" class="eve" aria-hidden="true"></div>
+
+<header>
+  <button type="button" class="brand-btn" id="brandBtn">
+    <span class="brand-mark" aria-hidden="true">FP</span>
+    <span style="min-width:0">
+      <b>Fortuna Park</b>
+      <span class="brand-sub" id="hdrLocation">Газипаша, Анталья</span>
+    </span>
+  </button>
+
+  <div class="seg lang" id="langSwitch" role="group" aria-label="Language">
+    <button type="button" class="on" data-lang="ru">RU</button>
+    <button type="button" data-lang="en">EN</button>
+    <button type="button" data-lang="tr">TR</button>
+  </div>
+</header>
+
+<main id="swipeMain">
+  <!-- 1. ГЛАВНАЯ -->
+  <section class="view on vis" id="home" aria-labelledby="homeTitle">
+    <div>
+      <h1 id="homeTitle">Спокойный дом с садом и бассейном</h1>
+      <p id="homeDesc">Fortuna Park Sitesi — жилой комплекс в Газипаше, Анталья. Уютный двор с бассейном, детская площадка, спортзал, сауна и лифт.</p>
+      <div class="home-actions">
+        <div class="seg" id="moodSwitch" role="group" aria-label="Day / Evening">
+          <button type="button" data-mood="day" id="btnDay">День</button>
+          <button type="button" data-mood="eve" class="on" id="btnEve">Вечер</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="arch" class="eve">
+      <div class="arch-inner">
+        <div class="arch-top">
+          <span class="arch-tag" id="archBadge">Fortuna Park Sitesi • Газипаша</span>
+          <span class="arch-tag" id="archMood">Вечер</span>
+        </div>
+        <div class="arch-card">
+          <h2 id="archHeading">Тёплый сад и бассейн</h2>
+          <span id="archAmenities">Бассейн • Детская площадка • Спортзал • Сауна • Лифт</span>
+        </div>
+        <div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. ФОТО -->
+  <section class="view" id="photos" aria-label="Фото">
+    <button type="button" class="ph w" data-photo="courtyard">
+      <span data-i18n="phCourtyard">Двор: бассейн, беседка, детская площадка</span>
+    </button>
+    <button type="button" class="ph h" data-photo="lounge">
+      <span data-i18n="phLounge">Лаундж в холле</span>
+    </button>
+    <button type="button" class="ph h" data-photo="wood">
+      <span data-i18n="phWood">Дерево и мягкие кресла</span>
+    </button>
+    <button type="button" class="ph t" data-photo="poolEve">
+      <span data-i18n="phPoolEve">Бассейн вечером</span>
+    </button>
+    <button type="button" class="ph t" data-photo="sport">
+      <span data-i18n="phSport">Спортплощадка</span>
+    </button>
+    <button type="button" class="ph t" data-photo="lobby">
+      <span data-i18n="phLobby">Подъезд и лифт</span>
+    </button>
+  </section>
+
+  <!-- 3. ОБЪЯВЛЕНИЯ -->
+  <section class="view stack-view" id="notices" aria-labelledby="noticesTitle">
+    <div class="sec-head">
+      <h2 class="sec-title" id="noticesTitle">Объявления</h2>
+      <div class="filter-bar" id="noticeFilters">
+        <button type="button" class="flt-btn on" data-filter="all" id="nFltAll">Все</button>
+        <button type="button" class="flt-btn" data-filter="service" id="nFltService">Сервис</button>
+        <button type="button" class="flt-btn" data-filter="board" id="nFltBoard">Правление</button>
+        <button type="button" class="flt-btn" data-filter="life" id="nFltLife">Жизнь ЖК</button>
+      </div>
+      <button type="button" class="btn-accent" id="openNoticeModalBtn">+ Добавить</button>
+    </div>
+    <div class="panel-scroll" id="noticesList"></div>
+  </section>
+
+  <!-- 4. КОНТАКТЫ -->
+  <section class="view stack-view" id="contacts" aria-labelledby="contactsTitle">
+    <div class="sec-head">
+      <h2 class="sec-title" id="contactsTitle">Контакты</h2>
+    </div>
+    <div class="panel-scroll">
+      <div class="contacts-grid" id="contactsList"></div>
+    </div>
+  </section>
+
+  <!-- 5. КАРТА БЛИЖАЙШИХ МЕСТ (ГУГЛ КАРТА) -->
+  <section class="view stack-view" id="nearby" aria-labelledby="nearbyTitle">
+    <div class="sec-head">
+      <h2 class="sec-title" id="nearbyTitle">Карта ближайших мест от адреса дома</h2>
+      <div class="filter-bar" id="nearbyFilters">
+        <button type="button" class="flt-btn on" data-cat="all" id="mFltAll">Все</button>
+        <button type="button" class="flt-btn" data-cat="sea" id="mFltSea">Море / Пляж</button>
+        <button type="button" class="flt-btn" data-cat="market" id="mFltMarket">Магазины</button>
+        <button type="button" class="flt-btn" data-cat="cafe" id="mFltCafe">Кафе</button>
+        <button type="button" class="flt-btn" data-cat="health" id="mFltHealth">Аптеки</button>
+        <button type="button" class="flt-btn" data-cat="park" id="mFltPark">Парк и остановки</button>
+      </div>
+    </div>
+
+    <div class="nearby-split">
+      <div class="map-card">
+        <div class="gmap-frame-wrap">
+          <iframe
+            id="googleMapFrame"
+            title="Google Map Gazipaşa"
+            src="https://maps.google.com/maps?q=36.2684,32.3092&z=15&output=embed"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade">
+          </iframe>
+        </div>
+        <div class="map-footer-bar">
+          <div class="place-meta" id="nearbyHint">Fortuna Park Sitesi • Газипаша, Анталья (36.2684° N, 32.3092° E).</div>
+          <a class="btn-accent" id="gmapsLink" href="https://www.google.com/maps/search/?api=1&query=36.2684,32.3092" target="_blank" rel="noopener">Google Maps</a>
+        </div>
+      </div>
+
+      <div class="places-panel" id="placesList"></div>
+    </div>
+  </section>
+
+  <!-- 6. ЗАЯВКИ И ОБРАЩЕНИЯ -->
+  <section class="view stack-view" id="requests" aria-labelledby="requestsTitle">
+    <div class="sec-head">
+      <h2 class="sec-title" id="requestsTitle">Заявки и обращения</h2>
+      <div class="filter-bar" id="requestFilters">
+        <button type="button" class="flt-btn on" data-rflt="all" id="rFltAll">Все</button>
+        <button type="button" class="flt-btn" data-rflt="repair" id="rFltRepair">Ремонт</button>
+        <button type="button" class="flt-btn" data-rflt="access" id="rFltAccess">Доступ</button>
+        <button type="button" class="flt-btn" data-rflt="grounds" id="rFltGrounds">Территория</button>
+      </div>
+      <button type="button" class="btn-accent" id="openRequestModalBtn">+ Новая заявка</button>
+    </div>
+    <div class="panel-scroll" id="requestsList"></div>
+  </section>
+
+  <!-- 7. ОПРОСЫ И ГОЛОСОВАНИЯ -->
+  <section class="view stack-view" id="polls" aria-labelledby="pollsTitle">
+    <div class="sec-head">
+      <h2 class="sec-title" id="pollsTitle">Опросы и голосования</h2>
+    </div>
+    <div class="panel-scroll" id="pollsList"></div>
+  </section>
+
+  <!-- 8. РАСПИСАНИЕ И СЕРВИСЫ -->
+  <section class="view stack-view" id="schedule" aria-labelledby="scheduleTitle">
+    <div class="sec-head">
+      <h2 class="sec-title" id="scheduleTitle">Расписание и сервисы</h2>
+      <div class="filter-bar" id="scheduleFilters">
+        <button type="button" class="flt-btn on" data-sflt="all" id="sFltAll">Все</button>
+        <button type="button" class="flt-btn" data-sflt="recreation" id="sFltRec">Зоны отдыха</button>
+        <button type="button" class="flt-btn" data-sflt="waste" id="sFltWaste">Вывоз мусора</button>
+        <button type="button" class="flt-btn" data-sflt="transport" id="sFltTrans">Транспорт</button>
+      </div>
+    </div>
+    <div class="panel-scroll" id="scheduleList"></div>
+  </section>
+
+  <!-- 9. СБОРЫ И СМЕТА -->
+  <section class="view stack-view" id="budget" aria-labelledby="budgetTitle">
+    <div class="sec-head">
+      <h2 class="sec-title" id="budgetTitle">Сборы и смета</h2>
+    </div>
+    <div class="panel-scroll">
+      <div class="kpi-row">
+        <div class="kpi-card">
+          <div class="kpi-lbl" id="kpiAidatLbl">Ежемесячный айдат</div>
+          <div class="kpi-val">1 250 ₺</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-lbl" id="kpiFundLbl">Исполнение сметы</div>
+          <div class="kpi-val">94%</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-lbl" id="kpiReserveLbl">Резервный фонд ЖК</div>
+          <div class="kpi-val">148 000 ₺</div>
+        </div>
+      </div>
+      <div id="budgetList"></div>
+    </div>
+  </section>
+
+  <!-- 10. ПРОФИЛЬ -->
+  <section class="view" id="profile" aria-label="Профиль">
+    <div class="profile-single-card">
+      <div class="profile-top">
+        <h2 id="profileHeading">Профиль</h2>
+        <button type="button" class="pill-btn" id="editProfileBtn">Изменить</button>
+      </div>
+
+      <div class="auth-box" id="phoneAuthBox">
+        <div class="auth-tabs" id="authModeTabs">
+          <button type="button" class="flt-btn on" data-authmode="login" id="tabAuthLogin">Вход по телефону</button>
+          <button type="button" class="flt-btn" data-authmode="register" id="tabAuthReg">Регистрация</button>
+          <button type="button" class="flt-btn" data-authmode="reset" id="tabAuthReset">Восстановить пароль</button>
+        </div>
+
+        <div id="authStatusLine" class="place-meta">Статус: не подтверждён • Supabase</div>
+
+        <div class="auth-row-2">
+          <div class="field-col">
+            <label for="authPhone" id="lblAuthPhone">Номер телефона</label>
+            <input class="input-ctl" id="authPhone" type="tel" placeholder="+90 532 000 00 00">
+          </div>
+          <div class="field-col" id="authPassCol">
+            <label for="authPass" id="lblAuthPass">Пароль</label>
+            <input class="input-ctl" id="authPass" type="password" placeholder="••••••••">
+          </div>
+        </div>
+
+        <div class="auth-row-2" id="authOtpRow">
+          <div class="field-col">
+            <label for="authOtp" id="lblAuthOtp">Код подтверждения из SMS</label>
+            <input class="input-ctl" id="authOtp" type="text" inputmode="numeric" maxlength="6" placeholder="123456">
+          </div>
+          <div class="field-col" id="authNewPassCol" style="display:none">
+            <label for="authNewPass" id="lblAuthNewPass">Новый пароль</label>
+            <input class="input-ctl" id="authNewPass" type="password" placeholder="Новый пароль">
+          </div>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <button type="button" class="btn-accent" id="sendSmsCodeBtn">Отправить код</button>
+          <button type="button" class="pill-btn" id="verifySmsCodeBtn">Подтвердить код</button>
+          <button type="button" class="pill-btn" id="signOutPhoneBtn" style="display:none">Выйти</button>
+        </div>
+      </div>
+
+      <form id="profileForm" style="display:flex;flex-direction:column;gap:10px">
+        <div class="field-col">
+          <label for="pName" id="lblName">Имя</label>
+          <input class="input-ctl" id="pName" type="text" readonly>
+        </div>
+        <div class="field-col">
+          <label for="pApt" id="lblApt">Квартира</label>
+          <input class="input-ctl" id="pApt" type="text" readonly>
+        </div>
+        <div class="field-col">
+          <label for="pPhone" id="lblPhone">Телефон / Email</label>
+          <input class="input-ctl" id="pPhone" type="text" readonly>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button type="submit" class="btn-accent" id="saveProfileBtn" style="display:none">Сохранить</button>
+          <button type="button" class="pill-btn" id="cancelProfileBtn" style="display:none">Отмена</button>
+        </div>
+      </form>
+    </div>
+  </section>
+</main>
+
+<nav class="bottom-nav" aria-label="Разделы">
+  <button type="button" class="tab on" data-v="home" id="navHome">Главная</button>
+  <button type="button" class="tab" data-v="photos" id="navPhotos">Фото</button>
+  <button type="button" class="tab" data-v="notices" id="navNotices">Объявления</button>
+  <button type="button" class="tab" data-v="contacts" id="navContacts">Контакты</button>
+  <button type="button" class="tab" data-v="nearby" id="navNearby">Карта</button>
+  <button type="button" class="tab" data-v="requests" id="navRequests">Заявки</button>
+  <button type="button" class="tab" data-v="polls" id="navPolls">Опросы</button>
+  <button type="button" class="tab" data-v="schedule" id="navSchedule">Расписание</button>
+  <button type="button" class="tab" data-v="budget" id="navBudget">Сборы и смета</button>
+  <button type="button" class="tab" data-v="profile" id="navProfile">Профиль</button>
+</nav>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<!-- Lightbox Modal -->
+<div class="modal-bg" id="lbModal" role="dialog" aria-modal="true" aria-labelledby="lbModalTitle">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 id="lbModalTitle">Фото</h3>
+      <button type="button" class="btn-close" id="lbCloseBtn">Закрыть</button>
+    </div>
+    <div class="lb-stage">
+      <div style="font-size:18px;font-weight:600;color:#ffffff" id="lbModalCaption"></div>
+      <div style="font-size:13px;color:var(--muted);margin-top:4px" id="lbModalSub"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Add Notice Modal (with File / Photo attachment) -->
+<div class="modal-bg" id="noticeModal" role="dialog" aria-modal="true" aria-labelledby="noticeModalTitle">
+  <div class="modal-card" style="max-width:520px">
+    <div class="modal-head">
+      <h3 id="noticeModalTitle">Новое объявление</h3>
+      <button type="button" class="btn-close" id="noticeModalClose">Закрыть</button>
+    </div>
+    <form id="noticeForm" style="display:flex;flex-direction:column;gap:12px">
+      <div class="field-col">
+        <label for="nCat" id="lblNoticeCat">Раздел</label>
+        <select class="input-ctl" id="nCat">
+          <option value="service" id="optService">Сервис</option>
+          <option value="board" id="optBoard">Правление</option>
+          <option value="life" id="optLife">Жизнь ЖК</option>
+        </select>
+      </div>
+      <div class="field-col">
+        <label for="nTitle" id="lblNoticeTitle">Заголовок</label>
+        <input class="input-ctl" id="nTitle" type="text" required>
+      </div>
+      <div class="field-col">
+        <label for="nBody" id="lblNoticeBody">Текст</label>
+        <textarea class="input-ctl" id="nBody" rows="3" required></textarea>
+      </div>
+      <div class="field-col">
+        <label for="nAttach" id="lblNoticeAttach">Файл или фотография</label>
+        <input class="input-ctl" id="nAttach" type="file" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt">
+        <div class="place-meta" id="nAttachPreview" style="display:none"></div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px">
+        <button type="button" class="btn-close" id="noticeModalCancel">Отмена</button>
+        <button type="submit" class="btn-accent" id="noticeModalSubmit">Сохранить</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Add Service Request Modal -->
+<div class="modal-bg" id="requestModal" role="dialog" aria-modal="true" aria-labelledby="requestModalTitle">
+  <div class="modal-card" style="max-width:520px">
+    <div class="modal-head">
+      <h3 id="requestModalTitle">Новая заявка в сервис</h3>
+      <button type="button" class="btn-close" id="requestModalClose">Закрыть</button>
+    </div>
+    <form id="requestForm" style="display:flex;flex-direction:column;gap:12px">
+      <div class="field-col">
+        <label for="rCat" id="lblReqCat">Категория</label>
+        <select class="input-ctl" id="rCat">
+          <option value="repair" id="optReqRepair">Ремонт</option>
+          <option value="access" id="optReqAccess">Доступ</option>
+          <option value="grounds" id="optReqGrounds">Территория</option>
+        </select>
+      </div>
+      <div class="field-col">
+        <label for="rApt" id="lblReqApt">Квартира / локация</label>
+        <input class="input-ctl" id="rApt" type="text" required>
+      </div>
+      <div class="field-col">
+        <label for="rText" id="lblReqText">Описание обращения</label>
+        <textarea class="input-ctl" id="rText" rows="3" required></textarea>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px">
+        <button type="button" class="btn-close" id="requestModalCancel">Отмена</button>
+        <button type="submit" class="btn-accent" id="requestModalSubmit">Отправить</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <script>
-var ADDR="Pazarcı Mah. Hacı Musa Sk. No:64-66, Gazipaşa, Antalya",Q=encodeURIComponent(ADDR);
-var S=["home","photos","news","contacts","map","requests","polls","schedule","fees","profile"];
-var T={
-ru:{home:"Главная",photos:"Фото",news:"Объявления",contacts:"Контакты",map:"Карта",requests:"Заявки",polls:"Опросы",schedule:"Расписание",fees:"Сборы и смета",profile:"Профиль",
-sub:"Современный жилой комплекс в Газипаше, Анталья. Бассейн, спортзал, сауна, детская площадка и уютная территория.",addr:"Адрес",aa:"махалле Пазарджи, улица Хаджи Муса, No:64-66, район Газипаша, Анталья",
-tour:"Смотреть фото",route:"Построить маршрут",open:"Открыть в Google Maps",near:"Что рядом",nearHint:"Нажмите, чтобы найти на карте возле дома:",
-mgmt:"Управляющая компания",phone:"Телефон",mail:"Эл. почта",hours:"Часы приёма: пн–пт 09:00–17:00",
-rt:"Новая заявка",rtype:"Тип",rdesc:"Описание",rapt:"Квартира",send:"Отправить",my:"Мои заявки",none:"Пока пусто",
-r1:"Сантехника",r2:"Электрика",r3:"Лифт",r4:"Уборка",r5:"Другое",saved:"Отправлено",
-votes:"голосов",voted:"Спасибо, ваш голос учтён",day:"Сегодня",
-fh:"Ежемесячные взносы",fy:"Годовая смета",total:"Итого",pname:"Имя",pap:"Квартира №",pph:"Телефон",pem:"Эл. почта",save:"Сохранить",hello:"Здравствуйте",demo:"Демо-данные: замените на реальные.",
-sample:"Образец данных",login:"Войти",register:"Регистрация",password:"Пароль",logout:"Выйти",signed:"Вы вошли как",how:"Как работает вход",flow:"1) Вы вводите e-mail и пароль → 2) сервер проверяет их и выдаёт токен сессии (JWT) → 3) токен прикладывается к каждому запросу → 4) база отдаёт только ваши данные (правила RLS). Сейчас это демо: всё хранится в вашем браузере.",loginReq:"Нужен вход",loginHint:"Войдите в личный кабинет, чтобы пользоваться этим разделом.",e_short:"Введите e-mail и пароль (от 6 символов)",e_exists:"Такой e-mail уже зарегистрирован",e_bad:"Неверный e-mail или пароль",feat:"Избранное",ctaT:"Есть вопрос или проблема?",ctaS:"Оставьте заявку — мы решим",tg:"СОВРЕМЕННО|УЮТНО|БЕЗОПАСНО|ДЛЯ СЕМЬИ",h1a:"Живите как",h1b:"на курорте",all:"Все разделы",st1:"Бассейн",st2:"Спортзал",st3:"Сауна"},
-tr:{home:"Ana Sayfa",photos:"Fotoğraflar",news:"Duyurular",contacts:"İletişim",map:"Harita",requests:"Talepler",polls:"Anketler",schedule:"Program",fees:"Aidat ve Bütçe",profile:"Profil",
-sub:"Antalya Gazipaşa’da modern bir yaşam kompleksi. Havuz, spor salonu, sauna, çocuk parkı ve huzurlu bir bahçe.",addr:"Adres",aa:"Pazarcı Mah. Hacı Musa Sk. No:64-66, Gazipaşa, Antalya",
-tour:"Fotoğrafları gör",route:"Yol tarifi al",open:"Google Maps’te aç",near:"Yakın çevre",nearHint:"Evin yakınında aramak için dokunun:",
-mgmt:"Site yönetimi",phone:"Telefon",mail:"E-posta",hours:"Çalışma saatleri: Pzt–Cum 09:00–17:00",
-rt:"Yeni talep",rtype:"Tür",rdesc:"Açıklama",rapt:"Daire",send:"Gönder",my:"Taleplerim",none:"Henüz yok",
-r1:"Tesisat",r2:"Elektrik",r3:"Asansör",r4:"Temizlik",r5:"Diğer",saved:"Gönderildi",
-votes:"oy",voted:"Teşekkürler, oyunuz kaydedildi",day:"Bugün",
-fh:"Aylık aidatlar",fy:"Yıllık bütçe",total:"Toplam",pname:"Ad",pap:"Daire No",pph:"Telefon",pem:"E-posta",save:"Kaydet",hello:"Merhaba",demo:"Demo veriler: gerçekleriyle değiştirin.",
-sample:"Örnek veri",login:"Giriş yap",register:"Kayıt ol",password:"Şifre",logout:"Çıkış",signed:"Giriş yapan",how:"Giriş nasıl çalışır",flow:"1) E-posta ve şifrenizi girersiniz → 2) sunucu doğrular ve oturum belirteci (JWT) verir → 3) belirteç her isteğe eklenir → 4) veritabanı yalnızca size ait verileri döndürür (RLS kuralları). Bu bir demodur: her şey tarayıcınızda saklanır.",loginReq:"Giriş gerekli",loginHint:"Bu bölümü kullanmak için kişisel hesabınıza giriş yapın.",e_short:"E-posta ve şifre girin (en az 6 karakter)",e_exists:"Bu e-posta zaten kayıtlı",e_bad:"E-posta veya şifre hatalı",feat:"Öne çıkan",ctaT:"Bir sorunuz mu var?",ctaS:"Talep bırakın, çözelim",tg:"MODERN|HUZURLU|GÜVENLİ|AİLE İÇİN",h1a:"Tatildeymiş gibi",h1b:"yaşayın",all:"Tüm bölümler",st1:"Havuz",st2:"Spor salonu",st3:"Sauna"},
-en:{home:"Home",photos:"Photos",news:"Notices",contacts:"Contacts",map:"Map",requests:"Requests",polls:"Polls",schedule:"Schedule",fees:"Fees & budget",profile:"Profile",
-sub:"A modern residential complex in Gazipaşa, Antalya. Pool, gym, sauna, playground and a cozy courtyard.",addr:"Address",aa:"Pazarcı Mah., Hacı Musa Sk. No:64-66, Gazipaşa, Antalya",
-tour:"View photos",route:"Get directions",open:"Open in Google Maps",near:"Nearby",nearHint:"Tap to search on the map near the building:",
-mgmt:"Management office",phone:"Phone",mail:"Email",hours:"Office hours: Mon–Fri 09:00–17:00",
-rt:"New request",rtype:"Type",rdesc:"Description",rapt:"Apartment",send:"Submit",my:"My requests",none:"Nothing yet",
-r1:"Plumbing",r2:"Electrical",r3:"Elevator",r4:"Cleaning",r5:"Other",saved:"Sent",
-votes:"votes",voted:"Thanks, your vote is counted",day:"Today",
-fh:"Monthly fees",fy:"Annual budget",total:"Total",pname:"Name",pap:"Apartment no.",pph:"Phone",pem:"Email",save:"Save",hello:"Hello",demo:"Demo data: replace with real figures.",
-sample:"Sample data",login:"Log in",register:"Sign up",password:"Password",logout:"Log out",signed:"Signed in as",how:"How sign-in works",flow:"1) You enter email and password → 2) the server checks them and returns a session token (JWT) → 3) the token is sent with every request → 4) the database returns only your own data (RLS rules). This is a demo: everything is stored in your browser.",loginReq:"Sign-in required",loginHint:"Log in to your account to use this section.",e_short:"Enter email and password (6+ characters)",e_exists:"This email is already registered",e_bad:"Wrong email or password",feat:"Featured",ctaT:"Have a question or issue?",ctaS:"Submit a request and we’ll handle it",tg:"MODERN|COZY|SECURE|FAMILY",h1a:"Live like",h1b:"on vacation",all:"All sections",st1:"Pool",st2:"Gym",st3:"Sauna"}};
-var PH=[["https://i.ibb.co/d48MVL62/IMG-6156.jpg","Дом","Bina","Building"],["https://i.ibb.co/kgCNC9yS/IMG-6221.jpg","Лифт","Asansör","Elevator"],["https://i.ibb.co/4gCM1B3h/IMG-6213.jpg","Бассейн","Havuz","Pool"],["https://i.ibb.co/tprtSmdB/IMG-6217.jpg","Спортзал","Spor salonu","Gym"],["https://i.ibb.co/n8Njc61L/IMG-6218.jpg","Сауна с комнатой отдыха","Dinlenme odalı sauna","Sauna with lounge"],["https://i.ibb.co/xKsVc92b/IMG-6215.jpg","Беседка и детская площадка","Çardak ve çocuk parkı","Gazebo & playground"],["https://i.ibb.co/ycKYS64H/IMG-6212.jpg","Стоянка","Otopark","Parking"],["https://i.ibb.co/w2HxXLz/IMG-6216.jpg","Парковка для велосипедов","Bisiklet park yeri","Bicycle parking"],["https://i.ibb.co/FqwGs12d/IMG-6222.jpg","Доска объявлений и информации","Duyuru ve bilgi panosu","Notice & info board"]];
-var NEWS=[["08.12","Отключение воды 10 декабря с 10:00 до 14:00 — плановые работы.","Su kesintisi 10 Aralık 10:00–14:00 arası, planlı çalışma.","Water shutoff on Dec 10, 10:00–14:00 for planned works."],["01.12","Бассейн закрыт на чистку по понедельникам до 12:00.","Havuz pazartesi günleri 12:00’ye kadar temizlik nedeniyle kapalı.","The pool is closed for cleaning on Mondays until 12:00."],["25.11","Просьба парковаться только на своих местах.","Lütfen yalnızca kendi park yerinize park edin.","Please park only in your assigned spots."]];
-var POLLS=[["Когда провести общее собрание?","Genel kurul ne zaman yapılsın?","When should the general meeting be held?",[["Суббота","Cumartesi","Saturday"],["Воскресенье","Pazar","Sunday"],["Будний вечер","Hafta içi akşam","Weekday evening"]]],["Что улучшить в первую очередь?","Öncelikle ne iyileştirilsin?","What to improve first?",[["Озеленение","Peyzaj","Landscaping"],["Освещение","Aydınlatma","Lighting"],["Спортзал","Spor salonu","Gym"]]]];
-var SCH=[["Бассейн","Havuz","Pool","08:00–22:00"],["Спортзал","Spor salonu","Gym","06:00–23:00"],["Сауна","Sauna","Sauna","16:00–22:00"],["Тихие часы","Sessiz saatler","Quiet hours","23:00–07:00"],["Вывоз мусора","Çöp toplama","Waste pickup","Пн/Pzt/Mon · Чт/Per/Thu"],["Приём управляющей","Yönetim ofisi","Management office","09:00–17:00"]];
-var FEES=[["Обслуживание","Bakım","Maintenance",1800],["Уборка","Temizlik","Cleaning",450],["Охрана","Güvenlik","Security",600],["Резервный фонд","Yedek fon","Reserve fund",350]];
-var NEAR=[["🛒","Супермаркет","Market","Supermarket","supermarket"],["💊","Аптека","Eczane","Pharmacy","pharmacy"],["🏥","Больница","Hastane","Hospital","hospital"],["🏖️","Пляж","Plaj","Beach","beach"],["🍽️","Рестораны","Restoranlar","Restaurants","restaurant"],["🚌","Остановка","Durak","Bus stop","bus stop"]];
-var L="ru",IX={ru:1,tr:2,en:3};
-function ld(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
-function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
-function t(k){return T[L][k]}
-/* === DEMO AUTH: illustration of the Supabase flow ===
- Real project (later):  const sb = supabase.createClient(URL, ANON_KEY)
-  register: await sb.auth.signUp({email, password, options:{data:{apt}}})
-  login:    await sb.auth.signInWithPassword({email, password})
-  session:  (await sb.auth.getSession()).data.session   // JWT, auto-refreshed
-  logout:   await sb.auth.signOut()
-  data:     await sb.from('requests').insert({...})
-  security: SQL policy (RLS)  using (auth.uid() = user_id)  -> each resident sees only own rows
- Below, the same API shape is mimicked with localStorage. Never store passwords in the browser in production. */
-function hx(s){try{return btoa(unescape(encodeURIComponent(s)))}catch(e){return s}}
-var SES=ld("fp_ses",null),AUTHMODE="login",AUTHERR="";
-var sb={auth:{
- signUp:function(o){var u=ld("fp_users",{});if(u[o.email])return Promise.resolve({error:{message:"exists"}});u[o.email]={pw:hx(o.password),apt:o.apt};sv("fp_users",u);return sb.auth.signInWithPassword(o)},
- signInWithPassword:function(o){var u=ld("fp_users",{})[o.email];if(!u||u.pw!=hx(o.password))return Promise.resolve({error:{message:"bad"}});SES={user:{id:"demo-"+hx(o.email).slice(0,8),email:o.email,apt:u.apt},access_token:"demo.jwt.token"};sv("fp_ses",SES);return Promise.resolve({data:{session:SES}})},
- signOut:function(){SES=null;sv("fp_ses",null);return Promise.resolve({})}
-}};
-function authView(){var lg=AUTHMODE=="login";return'<h2>'+t("profile")+'</h2><div class="card g"><h3>'+t(lg?"login":"register")+'</h3><label>E-mail</label><input id="ae" type="email" autocomplete="email"><label>'+t("password")+'</label><input id="aw" type="password" autocomplete="current-password">'+(lg?'':'<label>'+t("pap")+'</label><input id="ap">')+'<p style="color:#d33;min-height:20px">'+AUTHERR+'</p><button class="btn" id="ago">'+t(lg?"login":"register")+'</button> <button class="btn s" id="asw">'+t(lg?"register":"login")+'</button></div><div class="card g"><h3>'+svg("shield")+' '+t("how")+'</h3><p>'+t("flow")+'</p></div>'}
-function gate(s){return'<h2>'+t(s)+'</h2><div class="card g"><h3>'+svg("lock")+' '+t("loginReq")+'</h3><p style="margin-bottom:12px">'+t("loginHint")+'</p><a class="btn" href="#profile">'+t("login")+'</a></div>'}
-function pick(a,o){return a[IX[L]-1+(o===undefined?1:o)]}
-function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
-function mapLink(q){return"https://www.google.com/maps/search/"+encodeURIComponent(q)+"/@36.2711,32.3178,15z"}
-var dirs="https://www.google.com/maps/dir/?api=1&destination="+Q+"&travelmode=driving";
-function render(){
- L=ld("fp_lang",L);document.documentElement.lang=L;
- document.getElementById("nav").innerHTML='<button id="all">'+svg("grid")+' '+t("all")+'</button>';document.getElementById("hc").textContent=t("requests")+" →";document.getElementById("ln").innerHTML='<div class="lg2">'+S.map(tile).join("")+'</div>';
- [].forEach.call(document.querySelectorAll("#lg button"),function(b){b.className=b.dataset.l==L?"on":""});
- var pr=ld("fp_prof",{}),h={};
- h.home=hero3()+tilesHTML()+
- '<div class="card g"><h3>'+svg("pin")+' '+t("addr")+'</h3><p>'+t("aa")+'</p></div><div class="grid">'+PH.slice(2,5).map(function(p,i){return ph(p,i+2)}).join("")+'</div>';
- h.photos='<h2>'+t("photos")+'</h2><div class="grid">'+PH.map(ph).join("")+'</div>';
- h.news='<h2>'+t("news")+'</h2>'+NEWS.map(function(n){return'<div class="card g"><span class="tag">'+n[0]+'</span><p>'+pick(n)+'</p></div>'}).join("");
- h.contacts='<h2>'+t("contacts")+'</h2><div class="card g"><h3>'+t("mgmt")+'</h3><div class="row"><span>'+t("addr")+'</span><b>'+ADDR+'</b></div><div class="row"><span>'+t("phone")+'</span><b>+90 000 000 00 00</b></div><div class="row"><span>'+t("mail")+'</span><b>info@fortunaplam.example</b></div><p style="margin-top:10px">'+t("hours")+'</p></div><p>'+t("sample")+'</p>';
- h.map='<h2>'+t("map")+'</h2><iframe loading="lazy" src="https://www.google.com/maps?q='+Q+'&output=embed" title="map"></iframe><p style="margin-bottom:12px"><a class="btn" target="_blank" rel="noopener" href="'+dirs+'">'+t("route")+'</a> <a class="btn s" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+Q+'">'+t("open")+'</a></p><h2>'+t("near")+'</h2><p style="margin-bottom:10px">'+t("nearHint")+'</p><div class="grid">'+NEAR.map(function(n){return'<a class="card g" style="text-decoration:none;color:var(--tx);margin:0" target="_blank" rel="noopener" href="https://www.google.com/maps/search/'+encodeURIComponent(n[4]+" near "+ADDR)+'"><h3>'+svg(n[4])+' '+pick(n)+'</h3></a>'}).join("")+'</div>';
- var rq=ld("fp_req",[]);
- h.requests=!SES?gate("requests"):'<h2>'+t("requests")+'</h2><div class="card g"><h3>'+t("rt")+'</h3><label>'+t("rtype")+'</label><select id="rt">'+[1,2,3,4,5].map(function(i){return'<option>'+t("r"+i)+'</option>'}).join("")+'</select><label>'+t("rapt")+'</label><input id="ra" value="'+esc(pr.apt||"")+'"><label>'+t("rdesc")+'</label><textarea id="rd" rows="3"></textarea><button class="btn" id="rs">'+t("send")+'</button></div><div class="card g"><h3>'+t("my")+'</h3>'+(rq.length?rq.map(function(r){return'<div class="row"><span>'+esc(r.t)+' · '+esc(r.d)+'</span><b>'+r.dt+'</b></div>'}).join(""):'<p>'+t("none")+'</p>')+'</div>';
- var vt=ld("fp_vote",{});
- h.polls=!SES?gate("polls"):'<h2>'+t("polls")+'</h2>'+POLLS.map(function(p,pi){var o=p[3],c=ld("fp_cnt"+pi,o.map(function(_,i){return[3,2,1][i]+pi})),tot=c.reduce(function(a,b){return a+b},0);
-  return'<div class="card g"><h3>'+pick(p,0)+'</h3>'+o.map(function(x,i){var pc=Math.round(c[i]/tot*100);return vt[pi]==null?'<button class="opt" data-p="'+pi+'" data-o="'+i+'">'+pick(x,0)+'</button>':'<div>'+pick(x,0)+' — '+pc+'%</div><div class="bar"><i style="width:'+pc+'%"></i></div>'}).join("")+'<p>'+tot+' '+t("votes")+(vt[pi]!=null?' · '+t("voted"):'')+'</p></div>'}).join("");
- h.schedule='<h2>'+t("schedule")+'</h2><div class="card g">'+SCH.map(function(s){return'<div class="row"><span>'+pick(s,0)+'</span><b>'+s[3]+'</b></div>'}).join("")+'</div><p>'+t("demo")+'</p>';
- var tt=FEES.reduce(function(a,f){return a+f[3]},0);
- h.fees='<h2>'+t("fees")+'</h2><div class="card g"><h3>'+t("fh")+'</h3>'+FEES.map(function(f){return'<div class="row"><span>'+pick(f,0)+'</span><b>'+f[3]+' ₺</b></div>'}).join("")+'<div class="row"><b>'+t("total")+'</b><b>'+tt+' ₺</b></div></div><div class="card g"><h3>'+t("fy")+'</h3><div class="row"><span>'+t("total")+'</span><b>'+tt*12+' ₺</b></div></div><p>'+t("demo")+'</p>';
- h.profile=!SES?authView():'<h2>'+t("profile")+'</h2><div class="card g">'+(pr.name?'<h3>'+t("hello")+', '+esc(pr.name)+'!</h3>':'')+'<label>'+t("pname")+'</label><input id="pn" value="'+esc(pr.name||"")+'"><label>'+t("pap")+'</label><input id="pa" value="'+esc(pr.apt||"")+'"><label>'+t("pph")+'</label><input id="pp" value="'+esc(pr.ph||"")+'"><label>'+t("pem")+'</label><input id="pe" value="'+esc(pr.em||"")+'"><button class="btn" id="ps">'+t("save")+'</button> <button class="btn s" id="lo">'+t("logout")+'</button><p style="margin-top:10px">'+t("signed")+': '+esc(SES.user.email)+'</p></div>';
- dk();document.getElementById("m").innerHTML=S.map(function(s){return'<section id="s-'+s+'">'+h[s]+'</section>'}).join("");
- show();
-}
-var IC={};var FI=0;function cnt(){return("0"+(FI+1)).slice(-2)+" / 0"+PH.length}
-function fiSet(d){FI=(FI+PH.length+d)%PH.length;var p=PH[FI],i=document.getElementById("fimg");if(!i)return;i.style.backgroundImage="url("+p[0]+")";document.getElementById("ftit").textContent=pick(p);document.getElementById("fcnt").textContent=cnt()}
-function dk(){var s=(location.hash||"#home").slice(1);[].forEach.call(document.querySelectorAll(".dock a"),function(a){a.className=a.dataset.s==s?"on":"";a.title=t(a.dataset.s);a.innerHTML=svg(IK[a.dataset.s])})}
-Object.assign(IC,{phone:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/>',clipboard:'<rect x="5" y="4" width="14" height="17" rx="3"/><path d="M9 4V3h6v1M9 11h6M9 15h4"/>',chart:'<path d="M4 20V10M10 20V4M16 20v-7M2 20h20"/>',calendar:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',wallet:'<path d="M3 7a3 3 0 013-3h12v4"/><rect x="3" y="7" width="18" height="13" rx="3"/><circle cx="16.5" cy="13.5" r="1.2"/>',grid:'<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>'});
-var LK={home:"home",photos:"image",news:"bell",contacts:"phone",map:"pin",requests:"clipboard",polls:"chart",schedule:"calendar",fees:"wallet",profile:"user"};
-Object.assign(IC,{sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>'});
-var TC=["#ff6b57","#12c2b3","#ffb400","#7a5cff","#2d9bff","#ff5fa2","#2dc653","#ff8a3d","#00b8d9","#6c63ff"];
-function tile(s,i){return'<a class="tl" style="--c:'+TC[i]+';--i:'+i+'" href="#'+s+'">'+svg(LK[s])+t(s)+'</a>'}
-function tilesHTML(){return'<div class="tiles">'+S.slice(1).map(function(s,i){return tile(s,i+1)}).join("")+'</div>'}
-var PALM='<svg class="palm" viewBox="0 0 200 200"><g fill="#0f9d6b"><path id="lf" d="M100 198 C96 130 72 82 18 56 C76 62 102 104 106 160 Z"/><use href="#lf" transform="rotate(-38 100 198)" fill="#16b57c"/><use href="#lf" transform="rotate(38 100 198)"/><use href="#lf" transform="rotate(70 100 198)" fill="#16b57c"/><use href="#lf" transform="rotate(-70 100 198)"/></g><path d="M96 198 Q100 140 104 110" stroke="#8a5a2b" stroke-width="6" fill="none"/></svg>';
-function hero3(){var p=PH[FI];return'<div class="sky"><div class="sun"></div><div class="cloud c1"></div><div class="cloud c2"></div>'+PALM+'<div class="hw"><div class="ht"><span class="eb">'+svg("sun")+' GAZİPAŞA · ANTALYA</span><h1>'+t("h1a")+'<br><em>'+t("h1b")+'</em></h1><p>'+t("sub")+'</p><div class="hb"><a class="btn" href="#photos">'+t("tour")+' →</a><a class="btn s" target="_blank" rel="noopener" href="'+dirs+'">'+svg("pin")+' '+t("route")+'</a></div><div class="chips">'+["pool","gym","sauna"].map(function(k,i){return'<span class="chip">'+svg(k)+t("st"+(i+1))+'</span>'}).join("")+'</div></div><div class="pol tilt"><div class="fi" id="fimg" style="background-image:url('+p[0]+')"></div><div class="pf"><div><small>'+t("feat")+' · <span id="fcnt">'+cnt()+'</span></small><h3 id="ftit">'+pick(p)+'</h3></div><div class="fn"><button data-fi="-1" aria-label="prev">←</button><button data-fi="1" aria-label="next">→</button></div></div></div></div><svg class="wv w1" viewBox="0 0 1440 120" preserveAspectRatio="none"><path d="M0 60 C240 10 480 110 720 60 S1200 10 1440 60 V120 H0Z"/></svg><svg class="wv w2" viewBox="0 0 1440 120" preserveAspectRatio="none"><path d="M0 80 C300 30 600 120 900 70 S1300 40 1440 80 V120 H0Z"/></svg></div>'}
-function hero2(){var p=PH[FI];return'<div class="hero2"><div class="hbg" style="background-image:url('+PH[0][0]+')"></div><div class="veil"></div><div class="hl"><span class="eb">GAZİPAŞA — ANTALYA</span><h1>'+t("h1a")+'<br><em>'+t("h1b")+'</em></h1><p>'+t("sub")+'</p><div class="hb"><a class="btn" href="#photos">'+t("tour")+' →</a><a class="btn s" target="_blank" rel="noopener" href="'+dirs+'">'+svg("pin")+' '+t("route")+'</a></div></div><ul class="tgs">'+t("tg").split("|").map(function(x){return'<li>'+x+'</li>'}).join("")+'</ul><div class="hbot"><div class="fc g tilt"><div class="fi" id="fimg" style="background-image:url('+p[0]+')"></div><div><small>'+t("feat")+' · <span id="fcnt">'+cnt()+'</span></small><h3 id="ftit">'+pick(p)+'</h3></div><div class="fn"><button data-fi="-1" aria-label="prev">←</button><button data-fi="1" aria-label="next">→</button></div></div><div class="st g tilt">'+["pool","gym","sauna"].map(function(k,i){return'<div><b>'+svg(k)+'</b>'+t("st"+(i+1))+'</div>'}).join("")+'</div><a class="cta g tilt" href="#requests"><span class="ar">→</span><h3>'+t("ctaT")+'</h3><span>'+t("ctaS")+'</span></a></div></div>'}
-function heroHTML(){var p=PH[FI],ic=["🏊","🏋️","🧖"];return'<div class="hero2"><div class="hbg" style="background-image:url('+PH[0][0]+')"></div><div class="htop"><div class="hp g"><span class="eb">GAZİPAŞA — ANTALYA</span><h1>FORTUNA <em>PLAM</em></h1><p>'+t("sub")+'</p><div class="hb"><a class="btn" href="#photos">'+t("tour")+' →</a><a class="btn s" target="_blank" rel="noopener" href="'+dirs+'">'+t("route")+'</a></div></div><ul class="tgs g">'+t("tg").split("|").map(function(x){return'<li>'+x+'</li>'}).join("")+'</ul></div><div class="hbot"><div class="fc g"><div class="fi" id="fimg" style="background-image:url('+p[0]+')"></div><div><small>'+t("feat")+' · <span id="fcnt">'+cnt()+'</span></small><h3 id="ftit">'+pick(p)+'</h3></div><div class="fn"><button data-fi="-1" aria-label="prev">←</button><button data-fi="1" aria-label="next">→</button></div></div><div class="st g">'+[2,3,4].map(function(i,k){return'<div><b>'+ICN[k]+'</b>'+pick(PH[i])+'</div>'}).join("")+'</div><a class="cta g" href="#requests"><h3>'+t("ctaT")+'</h3><span>'+t("ctaS")+' →</span></a></div></div>'}
-Object.assign(IC,{home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',image:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 9"/>',bell:'<path d="M6 16v-5a6 6 0 0112 0v5l1.5 2h-15z"/><path d="M10 21h4"/>',pin:'<path d="M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"/>',pool:'<path d="M3 17c2 0 2-1.5 4.5-1.5S10 17 12 17s2.5-1.5 4.5-1.5S19 17 21 17"/><path d="M3 21c2 0 2-1.5 4.5-1.5S10 21 12 21s2.5-1.5 4.5-1.5S19 21 21 21"/><circle cx="15" cy="6" r="2"/><path d="M5 12l5-3 3 2 3-2"/>',gym:'<path d="M6 7v10M3.5 9v6M18 7v10M20.5 9v6M6 12h12"/>',sauna:'<path d="M8 3c-1.5 2 1.5 3 0 5M12 3c-1.5 2 1.5 3 0 5M16 3c-1.5 2 1.5 3 0 5"/><path d="M4 13h16v3a4 4 0 01-4 4H8a4 4 0 01-4-4z"/>',supermarket:'<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M3 4h3l2.5 11H19l2-8H7"/>',pharmacy:'<rect x="2.5" y="8.5" width="19" height="7" rx="3.5" transform="rotate(-45 12 12)"/><path d="M9 9l6 6"/>',hospital:'<path d="M4 21V6a2 2 0 012-2h12a2 2 0 012 2v15"/><path d="M2 21h20"/><path d="M12 8v5M9.5 10.5h5"/><path d="M10 21v-4h4v4"/>',beach:'<path d="M3 12a9 9 0 0118 0z"/><path d="M12 12v8"/><path d="M4 21c2 0 2-1 4-1s2 1 4 1 2-1 4-1 2 1 4 1"/>',restaurant:'<path d="M7 3v8M5 3v5a2 2 0 004 0V3M7 11v10"/><path d="M17 21V3c-2 1-3 4-3 8h3"/>','bus stop':'<rect x="4" y="3" width="16" height="15" rx="3"/><path d="M4 12h16"/><circle cx="8" cy="15" r=".6"/><circle cx="16" cy="15" r=".6"/><path d="M6 18v2M18 18v2"/>',lock:'<rect x="5" y="11" width="14" height="10" rx="3"/><path d="M8 11V8a4 4 0 018 0v3"/>',shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>'});
-function svg(n){return'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(IC[n]||"")+'</svg>'}
-var IK={home:"home",photos:"image",news:"bell",map:"pin",profile:"user"},ICN=[svg("pool"),svg("gym"),svg("sauna")];
-function ph(p,i){return'<div class="ph" data-u="'+p[0]+'"><img loading="lazy" src="'+p[0]+'" alt="'+pick(p)+'" onerror="this.style.display=\'none\'"><span>'+pick(p)+'</span></div>'}
-function show(){var s=(location.hash||"#home").slice(1);if(S.indexOf(s)<0)s="home";
- [].forEach.call(document.querySelectorAll("section"),function(e){e.className=e.id=="s-"+s?"on":""});
- [].forEach.call(document.querySelectorAll("nav a"),function(a){a.className=a.dataset.s==s?"on":"";if(a.dataset.s==s&&a.scrollIntoView)a.scrollIntoView({inline:"center",block:"nearest"})});window.scrollTo(0,0)}
-window.addEventListener("hashchange",show);window.addEventListener("hashchange",dk);
-document.addEventListener("click",function(e){var x=e.target,b;
- if(b=x.closest("#lg button")){sv("fp_lang",b.dataset.l);render();return}
- if(x.closest("#th")){var r=document.documentElement,d=r.dataset.theme=="dark"||(r.dataset.theme!="light"&&matchMedia("(prefers-color-scheme:dark)").matches);r.dataset.theme=d?"light":"dark";return}
- if(b=x.closest(".ph")){var lb=document.getElementById("lb");lb.querySelector('img').src=b.dataset.u;lb.style.display="flex";return}
- if(x.closest("#lb")){document.getElementById("lb").style.display="none";return}
- if(b=x.closest(".opt")){var pi=b.dataset.p,o=+b.dataset.o,c=ld("fp_cnt"+pi,POLLS[pi][3].map(function(_,i){return[3,2,1][i]+(+pi)}));c[o]++;sv("fp_cnt"+pi,c);var v=ld("fp_vote",{});v[pi]=o;sv("fp_vote",v);render();location.hash="polls";return}
- if(x.closest("#rs")){var d=document.getElementById("rd").value.trim();if(!d)return;var q=ld("fp_req",[]);q.unshift({t:document.getElementById("rt").value,d:d,dt:new Date().toLocaleDateString(L)});sv("fp_req",q);render();return}
- if(x.closest("#all")){document.getElementById("ln").classList.add("on");return}
- if(x.closest("#ln")){document.getElementById("ln").classList.remove("on");return}
- if(b=x.closest("[data-fi]")){fiSet(+b.dataset.fi);return}
- if(x.closest("#asw")){AUTHMODE=AUTHMODE=="login"?"reg":"login";AUTHERR="";render();return}
- if(x.closest("#ago")){var o={email:ae.value.trim(),password:aw.value,apt:window.ap?ap.value:""},fn=AUTHMODE=="login"?sb.auth.signInWithPassword:sb.auth.signUp;if(!o.email||o.password.length<6){AUTHERR=t("e_short");render();return}fn(o).then(function(r){AUTHERR=r.error?t(r.error.message=="exists"?"e_exists":"e_bad"):"";if(!r.error){var p=ld("fp_prof",{});p.apt=p.apt||SES.user.apt;p.em=SES.user.email;sv("fp_prof",p)}render()});return}
- if(x.closest("#lo")){sb.auth.signOut().then(render);return}
- if(x.closest("#ps")){sv("fp_prof",{name:pn.value,apt:pa.value,ph:pp.value,em:pe.value});render();}
-});
-render();
-document.addEventListener("pointermove",function(e){var g=e.target.closest&&e.target.closest(".g");if(g){var r=g.getBoundingClientRect();g.style.setProperty("--mx",(e.clientX-r.left)+"px");g.style.setProperty("--my",(e.clientY-r.top)+"px")}});
-document.addEventListener("pointermove",function(e){var el=e.target.closest&&e.target.closest(".tilt");if(el){var r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;el.style.transform="perspective(800px) rotateX("+(-y*8)+"deg) rotateY("+(x*10)+"deg) translateY(-4px)"}var h=document.querySelector(".hero2");if(h){h.style.setProperty("--tx",(e.clientX/innerWidth-.5)*-26+"px");h.style.setProperty("--ty",(e.clientY/innerHeight-.5)*-16+"px")}});
-document.addEventListener("pointerout",function(e){var el=e.target.closest&&e.target.closest(".tilt");if(el&&!el.contains(e.relatedTarget))el.style.transform=""});
-setInterval(function(){if(!location.hash||location.hash=="#home")fiSet(1)},5500);
+(function () {
+  "use strict";
+
+  var SUPABASE_CONFIG = {
+    url: "",
+    anonKey: ""
+  };
+
+  var KEYS = {
+    lang: "fp_gazipasa_lang_v1",
+    mood: "fp_gazipasa_mood_v1",
+    notices: "fp_gazipasa_notices_v2",
+    requests: "fp_gazipasa_requests_v1",
+    votes: "fp_gazipasa_votes_v1",
+    profile: "fp_gazipasa_profile_v1",
+    auth: "fp_gazipasa_phone_auth_v1"
+  };
+
+  var VIEWS = ["home", "photos", "notices", "contacts", "nearby", "requests", "polls", "schedule", "budget", "profile"];
+
+  var I18N = {
+    ru: {
+      pageTitle: "Fortuna Park — сайт ЖК",
+      hdrLocation: "Газипаша, Анталья",
+      navHome: "Главная",
+      navPhotos: "Фото",
+      navNotices: "Объявления",
+      navContacts: "Контакты",
+      navNearby: "Карта",
+      navRequests: "Заявки",
+      navPolls: "Опросы",
+      navSchedule: "Расписание",
+      navBudget: "Сборы и смета",
+      navProfile: "Профиль",
+      homeTitle: "Спокойный дом с садом и бассейном",
+      homeDesc: "Fortuna Park Sitesi — жилой комплекс в Газипаше, Анталья. Уютный двор с бассейном, детская площадка, спортзал, сауна и лифт.",
+      btnDay: "День",
+      btnEve: "Вечер",
+      archBadge: "Fortuna Park Sitesi • Газипаша",
+      archMoodDay: "День",
+      archMoodEve: "Вечер",
+      archHeadingDay: "Солнечный сад и двор",
+      archHeadingEve: "Тёплый сад и бассейн",
+      archAmenities: "Бассейн • Детская площадка • Спортзал • Сауна • Лифт",
+      phCourtyard: "Двор: бассейн, беседка, детская площадка",
+      phLounge: "Лаундж в холле",
+      phWood: "Дерево и мягкие кресла",
+      phPoolEve: "Бассейн вечером",
+      phSport: "Спортплощадка",
+      phLobby: "Подъезд и лифт",
+      lbSub: "Fortuna Park Sitesi • Газипаша, Анталья",
+      close: "Закрыть",
+      cancel: "Отмена",
+      noticesTitle: "Объявления",
+      nFltAll: "Все",
+      nFltService: "Сервис",
+      nFltBoard: "Правление",
+      nFltLife: "Жизнь ЖК",
+      openNoticeModalBtn: "+ Добавить",
+      noticeModalTitle: "Новое объявление",
+      lblNoticeCat: "Раздел",
+      lblNoticeTitle: "Заголовок",
+      lblNoticeBody: "Текст",
+      lblNoticeAttach: "Файл или фотография",
+      noticeModalSubmit: "Сохранить",
+      noticeSaved: "Объявление сохранено",
+      noNotices: "Объявлений в этом разделе нет.",
+      contactsTitle: "Контакты",
+      call: "Позвонить",
+      copy: "Копировать",
+      copied: "Скопировано",
+      nearbyTitle: "Карта ближайших мест от адреса дома",
+      mFltAll: "Все",
+      mFltSea: "Море / Пляж",
+      mFltMarket: "Магазины",
+      mFltCafe: "Кафе",
+      mFltHealth: "Аптеки",
+      mFltPark: "Парк и остановки",
+      nearbyHint: "Fortuna Park Sitesi • Газипаша, Анталья (36.2684° N, 32.3092° E).",
+      mapOpen: "На карте",
+      requestsTitle: "Заявки и обращения",
+      rFltAll: "Все",
+      rFltRepair: "Ремонт",
+      rFltAccess: "Доступ",
+      rFltGrounds: "Территория",
+      openRequestModalBtn: "+ Новая заявка",
+      requestModalTitle: "Новая заявка в сервис",
+      lblReqCat: "Категория",
+      lblReqApt: "Квартира / локация",
+      lblReqText: "Описание обращения",
+      requestModalSubmit: "Отправить",
+      requestSent: "Заявка отправлена в сервисную службу",
+      stNew: "Принята",
+      stWork: "В работе",
+      stDone: "Выполнено",
+      nextStatus: "Сменить статус",
+      noRequests: "Обращений в этой категории пока нет.",
+      pollsTitle: "Опросы и голосования",
+      votesCount: "голосов",
+      voteSaved: "Ваш голос учтён",
+      scheduleTitle: "Расписание и сервисы",
+      sFltAll: "Все",
+      sFltRec: "Зоны отдыха",
+      sFltWaste: "Вывоз мусора",
+      sFltTrans: "Транспорт",
+      budgetTitle: "Сборы и смета",
+      kpiAidatLbl: "Ежемесячный айдат",
+      kpiFundLbl: "Исполнение сметы",
+      kpiReserveLbl: "Резервный фонд ЖК",
+      profileHeading: "Профиль",
+      editBtn: "Изменить",
+      saveBtn: "Сохранить",
+      lblName: "Имя",
+      lblApt: "Квартира",
+      lblPhone: "Телефон / Email",
+      profileSaved: "Профиль сохранён",
+      tabAuthLogin: "Вход по телефону",
+      tabAuthReg: "Регистрация",
+      tabAuthReset: "Восстановить пароль",
+      lblAuthPhone: "Номер телефона",
+      lblAuthPass: "Пароль",
+      lblAuthOtp: "Код подтверждения из SMS",
+      lblAuthNewPass: "Новый пароль",
+      sendSmsCodeBtn: "Отправить код",
+      verifySmsCodeBtn: "Подтвердить код",
+      signOutPhoneBtn: "Выйти",
+      authGuest: "Статус: не подтверждён • Supabase",
+      authVerified: "Подтверждён: ",
+      enterPhoneToast: "Введите номер телефона",
+      codeSentToast: "Код подтверждения отправлен на номер",
+      enterCodeToast: "Введите 6-значный код из SMS",
+      phoneConfirmedToast: "Номер телефона подтверждён",
+      passUpdatedToast: "Пароль обновлён",
+      signedOutToast: "Выход выполнен"
+    },
+    en: {
+      pageTitle: "Fortuna Park — Residence Portal",
+      hdrLocation: "Gazipaşa, Antalya",
+      navHome: "Home",
+      navPhotos: "Photos",
+      navNotices: "Notices",
+      navContacts: "Contacts",
+      navNearby: "Map",
+      navRequests: "Requests",
+      navPolls: "Polls",
+      navSchedule: "Schedule",
+      navBudget: "Budget & Fees",
+      navProfile: "Profile",
+      homeTitle: "A calm home with a garden and a pool",
+      homeDesc: "Fortuna Park Sitesi is a residential complex in Gazipaşa, Antalya with a pool courtyard, playground, gym, sauna, and lift.",
+      btnDay: "Day",
+      btnEve: "Evening",
+      archBadge: "Fortuna Park Sitesi • Gazipaşa",
+      archMoodDay: "Day",
+      archMoodEve: "Evening",
+      archHeadingDay: "Sunlit garden & courtyard",
+      archHeadingEve: "Warm garden & pool",
+      archAmenities: "Pool • Playground • Gym • Sauna • Lift",
+      phCourtyard: "Courtyard: pool, gazebo, playground",
+      phLounge: "Lobby lounge",
+      phWood: "Timber & soft armchairs",
+      phPoolEve: "Pool in the evening",
+      phSport: "Sports area",
+      phLobby: "Entrance & lift",
+      lbSub: "Fortuna Park Sitesi • Gazipaşa, Antalya",
+      close: "Close",
+      cancel: "Cancel",
+      noticesTitle: "Notices",
+      nFltAll: "All",
+      nFltService: "Service",
+      nFltBoard: "Board",
+      nFltLife: "Community",
+      openNoticeModalBtn: "+ Add",
+      noticeModalTitle: "New notice",
+      lblNoticeCat: "Category",
+      lblNoticeTitle: "Title",
+      lblNoticeBody: "Message",
+      lblNoticeAttach: "File or photo",
+      noticeModalSubmit: "Save",
+      noticeSaved: "Notice saved",
+      noNotices: "No notices in this category.",
+      contactsTitle: "Contacts",
+      call: "Call",
+      copy: "Copy",
+      copied: "Copied",
+      nearbyTitle: "Nearby places from the residence",
+      mFltAll: "All",
+      mFltSea: "Sea / Beach",
+      mFltMarket: "Shops",
+      mFltCafe: "Cafes",
+      mFltHealth: "Pharmacies",
+      mFltPark: "Park & stops",
+      nearbyHint: "Fortuna Park Sitesi • Gazipaşa, Antalya (36.2684° N, 32.3092° E).",
+      mapOpen: "Map",
+      requestsTitle: "Service requests",
+      rFltAll: "All",
+      rFltRepair: "Repair",
+      rFltAccess: "Access",
+      rFltGrounds: "Grounds",
+      openRequestModalBtn: "+ New request",
+      requestModalTitle: "New service request",
+      lblReqCat: "Category",
+      lblReqApt: "Apartment / area",
+      lblReqText: "Request details",
+      requestModalSubmit: "Submit",
+      requestSent: "Request sent to service desk",
+      stNew: "Received",
+      stWork: "In progress",
+      stDone: "Completed",
+      nextStatus: "Advance status",
+      noRequests: "No requests in this category yet.",
+      pollsTitle: "Polls & voting",
+      votesCount: "votes",
+      voteSaved: "Your vote was recorded",
+      scheduleTitle: "Schedule & services",
+      sFltAll: "All",
+      sFltRec: "Recreation",
+      sFltWaste: "Waste collection",
+      sFltTrans: "Transport",
+      budgetTitle: "Fees & budget",
+      kpiAidatLbl: "Monthly aidat",
+      kpiFundLbl: "Budget execution",
+      kpiReserveLbl: "Reserve fund",
+      profileHeading: "Profile",
+      editBtn: "Edit",
+      saveBtn: "Save",
+      lblName: "Name",
+      lblApt: "Apartment",
+      lblPhone: "Phone / Email",
+      profileSaved: "Profile saved",
+      tabAuthLogin: "Phone sign-in",
+      tabAuthReg: "Sign up",
+      tabAuthReset: "Reset password",
+      lblAuthPhone: "Phone number",
+      lblAuthPass: "Password",
+      lblAuthOtp: "SMS verification code",
+      lblAuthNewPass: "New password",
+      sendSmsCodeBtn: "Send code",
+      verifySmsCodeBtn: "Verify code",
+      signOutPhoneBtn: "Sign out",
+      authGuest: "Status: unverified • Supabase",
+      authVerified: "Verified: ",
+      enterPhoneToast: "Enter a phone number",
+      codeSentToast: "Verification code sent to",
+      enterCodeToast: "Enter the 6-digit SMS code",
+      phoneConfirmedToast: "Phone number verified",
+      passUpdatedToast: "Password updated",
+      signedOutToast: "Signed out"
+    },
+    tr: {
+      pageTitle: "Fortuna Park — Site Portalı",
+      hdrLocation: "Gazipaşa, Antalya",
+      navHome: "Ana sayfa",
+      navPhotos: "Fotoğraflar",
+      navNotices: "Duyurular",
+      navContacts: "İletişim",
+      navNearby: "Harita",
+      navRequests: "Talepler",
+      navPolls: "Anketler",
+      navSchedule: "Program",
+      navBudget: "Aidat ve Bütçe",
+      navProfile: "Profil",
+      homeTitle: "Bahçeli ve havuzlu huzurlu bir ev",
+      homeDesc: "Fortuna Park Sitesi, Gazipaşa Antalya'da havuzlu bahçesi, çocuk oyun alanı, spor salonu, saunası ve asansörü bulunan konut sitesidir.",
+      btnDay: "Gündüz",
+      btnEve: "Akşam",
+      archBadge: "Fortuna Park Sitesi • Gazipaşa",
+      archMoodDay: "Gündüz",
+      archMoodEve: "Akşam",
+      archHeadingDay: "Güneşli bahçe ve avlu",
+      archHeadingEve: "Sıcak bahçe ve havuz",
+      archAmenities: "Havuz • Çocuk alanı • Spor • Sauna • Asansör",
+      phCourtyard: "Avlu: havuz, çardak, çocuk oyun alanı",
+      phLounge: "Lobide lounge alanı",
+      phWood: "Ahşap ve rahat koltuklar",
+      phPoolEve: "Akşam saatinde havuz",
+      phSport: "Spor alanı",
+      phLobby: "Giriş ve asansör",
+      lbSub: "Fortuna Park Sitesi • Gazipaşa, Antalya",
+      close: "Kapat",
+      cancel: "İptal",
+      noticesTitle: "Duyurular",
+      nFltAll: "Tümü",
+      nFltService: "Bakım",
+      nFltBoard: "Yönetim",
+      nFltLife: "Site yaşamı",
+      openNoticeModalBtn: "+ Ekle",
+      noticeModalTitle: "Yeni duyuru",
+      lblNoticeCat: "Kategori",
+      lblNoticeTitle: "Başlık",
+      lblNoticeBody: "Metin",
+      lblNoticeAttach: "Dosya veya fotoğraf",
+      noticeModalSubmit: "Kaydet",
+      noticeSaved: "Duyuru kaydedildi",
+      noNotices: "Bu kategoride duyuru yok.",
+      contactsTitle: "İletişim",
+      call: "Ara",
+      copy: "Kopyala",
+      copied: "Kopyalandı",
+      nearbyTitle: "Ev adresinden yakın yerler haritası",
+      mFltAll: "Tümü",
+      mFltSea: "Deniz / Plaj",
+      mFltMarket: "Marketler",
+      mFltCafe: "Kafeler",
+      mFltHealth: "Eczaneler",
+      mFltPark: "Park ve duraklar",
+      nearbyHint: "Fortuna Park Sitesi • Gazipaşa, Antalya (36.2684° N, 32.3092° E).",
+      mapOpen: "Harita",
+      requestsTitle: "Talepler ve başvurular",
+      rFltAll: "Tümü",
+      rFltRepair: "Onarım",
+      rFltAccess: "Erişim",
+      rFltGrounds: "Çevre",
+      openRequestModalBtn: "+ Yeni talep",
+      requestModalTitle: "Yeni servis talebi",
+      lblReqCat: "Kategori",
+      lblReqApt: "Daire / alan",
+      lblReqText: "Talep açıklaması",
+      requestModalSubmit: "Gönder",
+      requestSent: "Talep teknik servise iletildi",
+      stNew: "Alındı",
+      stWork: "İşlemde",
+      stDone: "Tamamlandı",
+      nextStatus: "Durumu değiştir",
+      noRequests: "Bu kategoride henüz talep yok.",
+      pollsTitle: "Anketler ve oylamalar",
+      votesCount: "oy",
+      voteSaved: "Oyunuz kaydedildi",
+      scheduleTitle: "Program ve hizmetler",
+      sFltAll: "Tümü",
+      sFltRec: "Dinlenme alanları",
+      sFltWaste: "Çöp toplama",
+      sFltTrans: "Ulaşım",
+      budgetTitle: "Aidat ve bütçe",
+      kpiAidatLbl: "Aylık aidat",
+      kpiFundLbl: "Bütçe gerçekleşmesi",
+      kpiReserveLbl: "Site yedek fonu",
+      profileHeading: "Profil",
+      editBtn: "Düzenle",
+      saveBtn: "Kaydet",
+      lblName: "Ad Soyad",
+      lblApt: "Daire",
+      lblPhone: "Telefon / E-posta",
+      profileSaved: "Profil kaydedildi",
+      tabAuthLogin: "Telefonla giriş",
+      tabAuthReg: "Kayıt ol",
+      tabAuthReset: "Şifre sıfırlama",
+      lblAuthPhone: "Telefon numarası",
+      lblAuthPass: "Şifre",
+      lblAuthOtp: "SMS doğrulama kodu",
+      lblAuthNewPass: "Yeni şifre",
+      sendSmsCodeBtn: "Kod gönder",
+      verifySmsCodeBtn: "Kodu doğrula",
+      signOutPhoneBtn: "Çıkış",
+      authGuest: "Durum: doğrulanmadı • Supabase",
+      authVerified: "Doğrulandı: ",
+      enterPhoneToast: "Telefon numarası girin",
+      codeSentToast: "Doğrulama kodu gönderildi:",
+      enterCodeToast: "6 haneli SMS kodunu girin",
+      phoneConfirmedToast: "Telefon numarası doğrulandı",
+      passUpdatedToast: "Şifre güncellendi",
+      signedOutToast: "Çıkış yapıldı"
+    }
+  };
+
+  var DEFAULT_NOTICES = [
+    {
+      id: "n1",
+      cat: "service",
+      date: "2026-11-24",
+      title: { ru: "Сауна и спортзал", en: "Sauna and gym", tr: "Sauna ve spor salonu" },
+      body: {
+        ru: "Открыты ежедневно с 08:00 до 22:00. Уход за бассейном и территорией проводится в плановом режиме.",
+        en: "Open daily from 08:00 to 22:00. Pool and grounds maintenance runs on schedule.",
+        tr: "Her gün 08:00 - 22:00 arası açıktır. Havuz ve çevre bakımı planlı olarak yapılmaktadır."
+      }
+    },
+    {
+      id: "n2",
+      cat: "board",
+      date: "2026-11-18",
+      title: { ru: "Информация правления", en: "Board update", tr: "Yönetim bilgilendirmesi" },
+      body: {
+        ru: "Проверена работа лифтов и вечерней подсветки двора в комплексе Fortuna Park Sitesi.",
+        en: "Lift operation and evening courtyard lighting at Fortuna Park Sitesi have been checked.",
+        tr: "Fortuna Park Sitesi asansörleri ve akşam avlu aydınlatması kontrol edildi."
+      }
+    },
+    {
+      id: "n3",
+      cat: "life",
+      date: "2026-11-12",
+      title: { ru: "Двор и детская площадка", en: "Courtyard & playground", tr: "Avlu ve çocuk alanı" },
+      body: {
+        ru: "Просим соблюдать порядок у бассейна, в беседке и на детской площадке.",
+        en: "Please keep the pool area, gazebo, and playground tidy for all residents.",
+        tr: "Havuz çevresini, çardağı ve çocuk oyun alanını temiz tutalım."
+      }
+    }
+  ];
+
+  var CONTACTS = [
+    {
+      role: { ru: "Управление", en: "Management", tr: "Yönetim" },
+      name: { ru: "Fortuna Park Sitesi • Газипаша", en: "Fortuna Park Sitesi • Gazipaşa", tr: "Fortuna Park Sitesi • Gazipaşa" },
+      phone: "+90 242 572 10 48",
+      note: { ru: "Пн–Сб 09:00–18:00", en: "Mon–Sat 09:00–18:00", tr: "Pzt–Cmt 09:00–18:00" },
+      q: "Fortuna Park Sitesi Gazipasa Antalya"
+    },
+    {
+      role: { ru: "Правление", en: "Board", tr: "Yönetim Kurulu" },
+      name: { ru: "Правление комплекса", en: "Complex Board", tr: "Site Yönetim Kurulu" },
+      phone: "+90 532 418 72 90",
+      note: { ru: "Вопросы жителей и смет", en: "Resident & budget matters", tr: "Sakin ve bütçe konuları" },
+      q: "Gazipasa Antalya"
+    },
+    {
+      role: { ru: "Сервис", en: "Service", tr: "Servis" },
+      name: { ru: "Техническая служба", en: "Technical Service", tr: "Teknik Servis" },
+      phone: "+90 535 619 34 11",
+      note: { ru: "Бассейн, сауна, лифт, двор", en: "Pool, sauna, lift, courtyard", tr: "Havuz, sauna, asansör, avlu" },
+      q: "Fortuna Park Sitesi Gazipasa"
+    },
+    {
+      role: { ru: "Экстренно", en: "Emergency", tr: "Acil" },
+      name: { ru: "112 • Полиция Газипаши", en: "112 • Gazipaşa Police", tr: "112 • Gazipaşa Polisi" },
+      phone: "112",
+      note: { ru: "Круглосуточно", en: "24/7", tr: "7/24" },
+      q: "Gazipasa Polis Merkezi Antalya"
+    }
+  ];
+
+  var NEARBY = [
+    {
+      id: "m1",
+      cat: "sea",
+      name: { ru: "Пляж Газипаши", en: "Gazipaşa Beach", tr: "Gazipaşa Plajı" },
+      meta: { ru: "1.1 km • 14 мин пешком", en: "1.1 km • 14 min walk", tr: "1.1 km • 14 dk yürüyüş" },
+      q: "Gazipasa Plaji Antalya"
+    },
+    {
+      id: "m2",
+      cat: "market",
+      name: { ru: "Магазины и рынок", en: "Shops & market", tr: "Marketler ve pazar" },
+      meta: { ru: "380 m • 5 мин пешком", en: "380 m • 5 min walk", tr: "380 m • 5 dk yürüyüş" },
+      q: "Market Gazipasa Antalya"
+    },
+    {
+      id: "m3",
+      cat: "cafe",
+      name: { ru: "Кафе и пекарня", en: "Cafe & bakery", tr: "Kafe ve fırın" },
+      meta: { ru: "310 m • 4 мин пешком", en: "310 m • 4 min walk", tr: "310 m • 4 dk yürüyüş" },
+      q: "Firin Kafe Gazipasa Antalya"
+    },
+    {
+      id: "m4",
+      cat: "health",
+      name: { ru: "Аптека (Eczane)", en: "Pharmacy (Eczane)", tr: "Eczane" },
+      meta: { ru: "550 m • 7 мин пешком", en: "550 m • 7 min walk", tr: "550 m • 7 dk yürüyüş" },
+      q: "Eczane Gazipasa Antalya"
+    },
+    {
+      id: "m5",
+      cat: "park",
+      name: { ru: "Парк и остановка", en: "Park & bus stop", tr: "Park ve durak" },
+      meta: { ru: "220 m • 3 мин пешком", en: "220 m • 3 min walk", tr: "220 m • 3 dk yürüyüş" },
+      q: "Gazipasa Park Antalya"
+    }
+  ];
+
+  var DEFAULT_REQUESTS = [
+    {
+      id: "r1",
+      cat: "repair",
+      apt: "Блок A, кв. 14",
+      date: "2026-11-27",
+      status: "work",
+      text: {
+        ru: "Регулировка доводчика входной двери в подъезде",
+        en: "Entrance door closer adjustment",
+        tr: "Bina giriş kapısı hidrolik ayarı"
+      }
+    },
+    {
+      id: "r2",
+      cat: "access",
+      apt: "Блок A, кв. 14",
+      date: "2026-11-25",
+      status: "done",
+      text: {
+        ru: "Прописать дополнительный чип-ключ от калитки и лифта",
+        en: "Register an extra key fob for gate and lift",
+        tr: "Bahçe kapısı ve asansör için ek çip anahtar tanımlama"
+      }
+    },
+    {
+      id: "r3",
+      cat: "grounds",
+      apt: "Двор • Беседка",
+      date: "2026-11-28",
+      status: "new",
+      text: {
+        ru: "Заменить лампу вечерней подсветки у беседки",
+        en: "Replace evening lamp near the gazebo",
+        tr: "Çardak yanındaki akşam aydınlatma lambası değişimi"
+      }
+    }
+  ];
+
+  var POLLS_DATA = [
+    {
+      id: "poll_1",
+      date: "2026-11-28",
+      question: {
+        ru: "Дополнительные шезлонги и зонты у бассейна на летний сезон",
+        en: "Additional sun loungers and umbrellas by the pool for summer",
+        tr: "Yaz sezonu için havuz kenarına ek şezlong ve şemsiye alımı"
+      },
+      options: [
+        { ru: "За — включить в смету весной", en: "Yes — include in spring budget", tr: "Evet — bahar bütçesine eklensin", base: 18 },
+        { ru: "Достаточно текущих шезлонгов", en: "Current loungers are enough", tr: "Mevcut şezlonglar yeterli", base: 5 },
+        { ru: "Обновить только матрасы и зонты", en: "Refresh cushions and umbrellas only", tr: "Sadece minder ve şemsiyeler yenilensin", base: 7 }
+      ]
+    },
+    {
+      id: "poll_2",
+      date: "2026-11-22",
+      question: {
+        ru: "Режим работы сауны в зимний период (декабрь–март)",
+        en: "Sauna operating schedule in winter (December–March)",
+        tr: "Kış döneminde sauna çalışma saatleri (Aralık–Mart)"
+      },
+      options: [
+        { ru: "Ежедневно по предварительной записи за 1 час", en: "Daily with 1-hour advance booking", tr: "Her gün 1 saat önceden rezervasyonla", base: 21 },
+        { ru: "Фиксированно с 16:00 до 21:00", en: "Fixed hours 16:00 to 21:00", tr: "Sabit 16:00 - 21:00 arası", base: 9 }
+      ]
+    }
+  ];
+
+  var SCHEDULE_DATA = [
+    {
+      cat: "recreation",
+      title: { ru: "Бассейн и зона отдыха", en: "Pool & lounge area", tr: "Havuz ve dinlenme alanı" },
+      time: { ru: "08:00 – 22:00 ежедневно", en: "08:00 – 22:00 daily", tr: "Her gün 08:00 – 22:00" },
+      note: { ru: "Чистка и контроль воды каждое утро до 08:00", en: "Cleaning and water check every morning before 08:00", tr: "Her sabah 08:00 öncesi temizlik ve su kontrolü" }
+    },
+    {
+      cat: "recreation",
+      title: { ru: "Спортзал и сауна", en: "Gym & sauna", tr: "Spor salonu ve sauna" },
+      time: { ru: "08:00 – 22:00 ежедневно", en: "08:00 – 22:00 daily", tr: "Her gün 08:00 – 22:00" },
+      note: { ru: "Вход по электронному ключу жителя", en: "Access with resident key fob", tr: "Sakin elektronik anahtarı ile giriş" }
+    },
+    {
+      cat: "waste",
+      title: { ru: "Вывоз бытовых отходов", en: "Household waste collection", tr: "Evsel atık toplama" },
+      time: { ru: "Ежедневно в 19:30", en: "Daily at 19:30", tr: "Her gün 19:30" },
+      note: { ru: "Выносить плотно закрытые пакеты с 18:30 до 19:30", en: "Place sealed bags out between 18:30 and 19:30", tr: "Kapalı poşetleri 18:30 - 19:30 arası çıkarınız" }
+    },
+    {
+      cat: "transport",
+      title: { ru: "Городской долмуш (Центр / Пляж / Аэропорт GZP)", en: "Local dolmuş (Center / Beach / GZP Airport)", tr: "Şehir içi dolmuş (Merkez / Plaj / GZP Havalimanı)" },
+      time: { ru: "Каждые 20 мин • 07:00 – 23:00", en: "Every 20 min • 07:00 – 23:00", tr: "Her 20 dk • 07:00 – 23:00" },
+      note: { ru: "Остановка в 220 м от входа в комплекс", en: "Stop is 220 m from complex entrance", tr: "Durak site girişine 220 m mesafede" }
+    }
+  ];
+
+  var BUDGET_DATA = [
+    {
+      title: { ru: "Обслуживание бассейна, сауны и сада", en: "Pool, sauna & garden maintenance", tr: "Havuz, sauna ve bahçe bakımı" },
+      meta: { ru: "Ежемесячная статья сметы • Оплачено 100%", en: "Monthly budget line • 100% funded", tr: "Aylık bütçe kalemi • %100 ödendi" },
+      amount: "14 800 ₺ / мес"
+    },
+    {
+      title: { ru: "Техническое обслуживание лифта и электрики", en: "Lift & electrical maintenance", tr: "Asansör ve elektrik bakımı" },
+      meta: { ru: "Договор с сертифицированной службой", en: "Certified service contract", tr: "Yetkili servis sözleşmesi" },
+      amount: "6 200 ₺ / мес"
+    },
+    {
+      title: { ru: "Освещение территории и общедомовая вода", en: "Common lighting & water", tr: "Ortak alan aydınlatma ve su" },
+      meta: { ru: "Счётчики общедомовых нужд", en: "Common utility meters", tr: "Ortak alan sayaç giderleri" },
+      amount: "8 450 ₺ / мес"
+    },
+    {
+      title: { ru: "Уборка подъездов и вывоз отходов", en: "Stairwell cleaning & waste removal", tr: "Bina temizliği ve atık hizmeti" },
+      meta: { ru: "Ежедневный регламент", en: "Daily schedule", tr: "Günlük program" },
+      amount: "9 500 ₺ / мес"
+    }
+  ];
+
+  var DEFAULT_PROFILE = {
+    name: "Алексей Волков",
+    apt: "Блок A, кв. 14",
+    phone: "+90 532 000 14 28"
+  };
+
+  var $ = function (s) { return document.querySelector(s); };
+  var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+
+  function loadJson(key, fallback) {
+    try {
+      var v = localStorage.getItem(key);
+      return v ? JSON.parse(v) : fallback;
+    } catch (e) {
+      return fallback;
+    }
+  }
+
+  function saveJson(key, val) {
+    try {
+      localStorage.setItem(key, JSON.stringify(val));
+    } catch (e) {}
+  }
+
+  var lang = loadJson(KEYS.lang, "ru");
+  if (["ru", "en", "tr"].indexOf(lang) === -1) lang = "ru";
+
+  var mood = loadJson(KEYS.mood, "eve");
+  if (["day", "eve"].indexOf(mood) === -1) mood = "eve";
+
+  var activeView = "home";
+  var noticeFilter = "all";
+  var nearbyCat = "all";
+  var reqFilter = "all";
+  var schedFilter = "all";
+  var editingProfile = false;
+  var authMode = "login";
+  var pendingAttachment = null;
+  var toastTimer = null;
+
+  function tr(key) {
+    return (I18N[lang] && I18N[lang][key]) || (I18N.ru && I18N.ru[key]) || key;
+  }
+
+  function loc(val) {
+    if (!val) return "";
+    if (typeof val === "string") return tr(val);
+    return val[lang] || val.ru || "";
+  }
+
+  function toast(msg) {
+    var el = $("#toast");
+    el.textContent = msg;
+    el.classList.add("on");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove("on"); }, 2300);
+  }
+
+  function copyStr(str) {
+    if (!str) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(str).then(function () {
+        toast(tr("copied"));
+      }).catch(function () {
+        fallbackCopy(str);
+      });
+    } else {
+      fallbackCopy(str);
+    }
+  }
+
+  function fallbackCopy(str) {
+    var ta = document.createElement("textarea");
+    ta.value = str;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); } catch (e) {}
+    document.body.removeChild(ta);
+    toast(tr("copied"));
+  }
+
+  function gmapHref(q) {
+    return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q);
+  }
+
+  function gmapEmbedSrc(q) {
+    return "https://maps.google.com/maps?q=" + encodeURIComponent(q) + "&z=15&output=embed";
+  }
+
+  function goView(v) {
+    if (VIEWS.indexOf(v) === -1) v = "home";
+    activeView = v;
+    $$(".view").forEach(function (sec) {
+      var isTarget = sec.id === v;
+      if (isTarget) {
+        sec.classList.add("on");
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () {
+            sec.classList.add("vis");
+          });
+        });
+      } else {
+        sec.classList.remove("vis");
+        sec.classList.remove("on");
+      }
+    });
+    $$(".tab").forEach(function (btn) {
+      var on = btn.dataset.v === v;
+      btn.classList.toggle("on", on);
+      if (on && btn.scrollIntoView) {
+        try { btn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" }); } catch (e) {}
+      }
+    });
+    if (location.hash !== "#" + v) {
+      try { history.replaceState(null, "", "#" + v); } catch (e) {}
+    }
+  }
+
+  $$(".tab").forEach(function (btn) {
+    btn.addEventListener("click", function () { goView(btn.dataset.v); });
+  });
+
+  $("#brandBtn").addEventListener("click", function () { goView("home"); });
+
+  (function initSwipe() {
+    var mainEl = $("#swipeMain");
+    var startX = 0;
+    var startY = 0;
+    var tracking = false;
+
+    mainEl.addEventListener("touchstart", function (e) {
+      if (!e.touches || e.touches.length !== 1) return;
+      if ($("#lbModal").classList.contains("open") || $("#noticeModal").classList.contains("open") || $("#requestModal").classList.contains("open")) return;
+      var t = e.touches[0];
+      startX = t.clientX;
+      startY = t.clientY;
+      tracking = true;
+    }, { passive: true });
+
+    mainEl.addEventListener("touchend", function (e) {
+      if (!tracking || !e.changedTouches || !e.changedTouches.length) return;
+      tracking = false;
+      var t = e.changedTouches[0];
+      var dx = t.clientX - startX;
+      var dy = t.clientY - startY;
+      if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 1.35) {
+        var idx = VIEWS.indexOf(activeView);
+        if (dx < 0 && idx < VIEWS.length - 1) goView(VIEWS[idx + 1]);
+        else if (dx > 0 && idx > 0) goView(VIEWS[idx - 1]);
+      }
+    }, { passive: true });
+  })();
+
+  function setMood(m) {
+    mood = m === "day" ? "day" : "eve";
+    saveJson(KEYS.mood, mood);
+    $("#bg").className = mood;
+    $("#arch").className = mood;
+    $$("#moodSwitch button").forEach(function (b) { b.classList.toggle("on", b.dataset.mood === mood); });
+    $("#archMood").textContent = mood === "day" ? tr("archMoodDay") : tr("archMoodEve");
+    $("#archHeading").textContent = mood === "day" ? tr("archHeadingDay") : tr("archHeadingEve");
+  }
+
+  $$("#moodSwitch button").forEach(function (b) {
+    b.addEventListener("click", function () { setMood(b.dataset.mood); });
+  });
+
+  var lbModal = $("#lbModal");
+  var PHOTO_KEYS = {
+    courtyard: "phCourtyard",
+    lounge: "phLounge",
+    wood: "phWood",
+    poolEve: "phPoolEve",
+    sport: "phSport",
+    lobby: "phLobby"
+  };
+
+  $$("#photos .ph").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var cap = tr(PHOTO_KEYS[btn.dataset.photo] || "phCourtyard");
+      $("#lbModalTitle").textContent = cap;
+      $("#lbModalCaption").textContent = cap;
+      $("#lbModalSub").textContent = tr("lbSub");
+      lbModal.classList.add("open");
+    });
+  });
+
+  function closeLb() { lbModal.classList.remove("open"); }
+  $("#lbCloseBtn").addEventListener("click", closeLb);
+  lbModal.addEventListener("click", function (e) { if (e.target === lbModal) closeLb(); });
+
+  var noticeModal = $("#noticeModal");
+
+  function getNotices() {
+    var saved = loadJson(KEYS.notices, null);
+    return Array.isArray(saved) && saved.length ? saved : DEFAULT_NOTICES.slice();
+  }
+
+  function badgeText(cat) {
+    if (cat === "service") return tr("nFltService");
+    if (cat === "board") return tr("nFltBoard");
+    if (cat === "life") return tr("nFltLife");
+    return tr("nFltAll");
+  }
+
+  function renderNotices() {
+    var box = $("#noticesList");
+    var list = getNotices().filter(function (item) {
+      return noticeFilter === "all" || item.cat === noticeFilter;
+    });
+    box.innerHTML = "";
+
+    if (!list.length) {
+      var empty = document.createElement("div");
+      empty.className = "notice-row";
+      var ep = document.createElement("p");
+      ep.textContent = tr("noNotices");
+      empty.appendChild(ep);
+      box.appendChild(empty);
+      return;
+    }
+
+    list.forEach(function (item) {
+      var card = document.createElement("article");
+      card.className = "notice-row";
+
+      var top = document.createElement("div");
+      top.className = "notice-top";
+
+      var badge = document.createElement("span");
+      badge.className = "notice-badge";
+      badge.textContent = badgeText(item.cat);
+
+      var dt = document.createElement("span");
+      dt.textContent = item.date || "";
+
+      top.appendChild(badge);
+      top.appendChild(dt);
+
+      var h3 = document.createElement("h3");
+      h3.textContent = loc(item.title);
+
+      var p = document.createElement("p");
+      p.textContent = loc(item.body);
+
+      card.appendChild(top);
+      card.appendChild(h3);
+      card.appendChild(p);
+
+      if (item.attachment && item.attachment.dataUrl) {
+        if (item.attachment.isImage) {
+          var img = document.createElement("img");
+          img.className = "notice-att-img";
+          img.src = item.attachment.dataUrl;
+          img.alt = item.attachment.name || "Photo";
+          card.appendChild(img);
+        } else {
+          var link = document.createElement("a");
+          link.className = "notice-att-file";
+          link.href = item.attachment.dataUrl;
+          link.download = item.attachment.name || "file";
+          link.textContent = item.attachment.name || "Файл";
+          card.appendChild(link);
+        }
+      }
+
+      box.appendChild(card);
+    });
+  }
+
+  $$("#noticeFilters .flt-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      noticeFilter = btn.dataset.filter || "all";
+      $$("#noticeFilters .flt-btn").forEach(function (b) { b.classList.toggle("on", b === btn); });
+      renderNotices();
+    });
+  });
+
+  $("#nAttach").addEventListener("change", function () {
+    pendingAttachment = null;
+    var prev = $("#nAttachPreview");
+    prev.style.display = "none";
+    prev.textContent = "";
+    var file = this.files && this.files[0];
+    if (!file) return;
+
+    var isImage = /^image\//.test(file.type);
+    var reader = new FileReader();
+    reader.onload = function (ev) {
+      pendingAttachment = {
+        name: file.name,
+        type: file.type || "application/octet-stream",
+        isImage: isImage,
+        dataUrl: ev.target && ev.target.result ? ev.target.result : ""
+      };
+      prev.textContent = file.name;
+      prev.style.display = "block";
+    };
+    reader.readAsDataURL(file);
+  });
+
+  function openNoticeModal() {
+    pendingAttachment = null;
+    $("#nTitle").value = "";
+    $("#nBody").value = "";
+    $("#nCat").value = "service";
+    $("#nAttach").value = "";
+    $("#nAttachPreview").style.display = "none";
+    $("#nAttachPreview").textContent = "";
+    noticeModal.classList.add("open");
+    $("#nTitle").focus();
+  }
+
+  function closeNoticeModal() { noticeModal.classList.remove("open"); }
+  $("#openNoticeModalBtn").addEventListener("click", openNoticeModal);
+  $("#noticeModalClose").addEventListener("click", closeNoticeModal);
+  $("#noticeModalCancel").addEventListener("click", closeNoticeModal);
+  noticeModal.addEventListener("click", function (e) { if (e.target === noticeModal) closeNoticeModal(); });
+
+  $("#noticeForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var tVal = $("#nTitle").value.trim();
+    var bVal = $("#nBody").value.trim();
+    if (!tVal || !bVal) return;
+
+    var all = getNotices();
+    all.unshift({
+      id: "n_" + Date.now(),
+      cat: $("#nCat").value || "service",
+      date: new Date().toISOString().slice(0, 10),
+      title: { ru: tVal, en: tVal, tr: tVal },
+      body: { ru: bVal, en: bVal, tr: bVal },
+      attachment: pendingAttachment
+    });
+    saveJson(KEYS.notices, all);
+    pendingAttachment = null;
+    closeNoticeModal();
+    renderNotices();
+    toast(tr("noticeSaved"));
+  });
+
+  function renderContacts() {
+    var grid = $("#contactsList");
+    grid.innerHTML = "";
+
+    CONTACTS.forEach(function (c) {
+      var card = document.createElement("div");
+      card.className = "contact-card";
+
+      var infoWrap = document.createElement("div");
+      var role = document.createElement("div");
+      role.className = "contact-role";
+      role.textContent = loc(c.role);
+
+      var name = document.createElement("div");
+      name.className = "contact-name";
+      name.textContent = loc(c.name);
+
+      var detail = document.createElement("div");
+      detail.className = "contact-info";
+      detail.textContent = c.phone + " • " + loc(c.note);
+
+      infoWrap.appendChild(role);
+      infoWrap.appendChild(name);
+      infoWrap.appendChild(detail);
+
+      var btns = document.createElement("div");
+      btns.className = "contact-btns";
+
+      var callA = document.createElement("a");
+      callA.className = "mini-btn";
+      callA.href = "tel:" + c.phone.replace(/[^+\d]/g, "");
+      callA.textContent = tr("call");
+
+      var copyB = document.createElement("button");
+      copyB.type = "button";
+      copyB.className = "mini-btn";
+      copyB.textContent = tr("copy");
+      copyB.addEventListener("click", function () { copyStr(c.phone); });
+
+      var mapA = document.createElement("a");
+      mapA.className = "mini-btn";
+      mapA.href = gmapHref(c.q);
+      mapA.target = "_blank";
+      mapA.rel = "noopener";
+      mapA.textContent = tr("mapOpen");
+
+      btns.appendChild(callA);
+      btns.appendChild(copyB);
+      btns.appendChild(mapA);
+
+      card.appendChild(infoWrap);
+      card.appendChild(btns);
+      grid.appendChild(card);
+    });
+  }
+
+  function renderNearby() {
+    var listEl = $("#placesList");
+    listEl.innerHTML = "";
+
+    NEARBY.filter(function (p) {
+      return nearbyCat === "all" || p.cat === nearbyCat;
+    }).forEach(function (p) {
+      var row = document.createElement("div");
+      row.className = "place-card";
+
+      var left = document.createElement("div");
+      var title = document.createElement("div");
+      title.className = "place-title";
+      title.textContent = loc(p.name);
+
+      var meta = document.createElement("div");
+      meta.className = "place-meta";
+      meta.textContent = loc(p.meta);
+
+      left.appendChild(title);
+      left.appendChild(meta);
+
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "mini-btn";
+      b.textContent = tr("mapOpen");
+      b.addEventListener("click", function () {
+        $("#googleMapFrame").src = gmapEmbedSrc(p.q);
+        $("#gmapsLink").href = gmapHref(p.q);
+        $("#nearbyHint").textContent = loc(p.name) + " • " + loc(p.meta);
+      });
+
+      row.appendChild(left);
+      row.appendChild(b);
+      listEl.appendChild(row);
+    });
+  }
+
+  $$("#nearbyFilters .flt-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      nearbyCat = btn.dataset.cat || "all";
+      $$("#nearbyFilters .flt-btn").forEach(function (b) { b.classList.toggle("on", b === btn); });
+      renderNearby();
+    });
+  });
+
+  var requestModal = $("#requestModal");
+
+  function getRequests() {
+    var saved = loadJson(KEYS.requests, null);
+    return Array.isArray(saved) && saved.length ? saved : DEFAULT_REQUESTS.slice();
+  }
+
+  function reqCatLabel(cat) {
+    if (cat === "repair") return tr("rFltRepair");
+    if (cat === "access") return tr("rFltAccess");
+    return tr("rFltGrounds");
+  }
+
+  function reqStatusLabel(st) {
+    if (st === "done") return tr("stDone");
+    if (st === "work") return tr("stWork");
+    return tr("stNew");
+  }
+
+  function renderRequests() {
+    var box = $("#requestsList");
+    var list = getRequests().filter(function (r) {
+      return reqFilter === "all" || r.cat === reqFilter;
+    });
+    box.innerHTML = "";
+
+    if (!list.length) {
+      var empty = document.createElement("div");
+      empty.className = "notice-row";
+      var ep = document.createElement("p");
+      ep.textContent = tr("noRequests");
+      empty.appendChild(ep);
+      box.appendChild(empty);
+      return;
+    }
+
+    list.forEach(function (r) {
+      var card = document.createElement("article");
+      card.className = "notice-row";
+
+      var top = document.createElement("div");
+      top.className = "notice-top";
+
+      var leftTags = document.createElement("div");
+      leftTags.style.display = "flex";
+      leftTags.style.gap = "6px";
+      leftTags.style.flexWrap = "wrap";
+
+      var catB = document.createElement("span");
+      catB.className = "notice-badge";
+      catB.textContent = reqCatLabel(r.cat);
+
+      var stB = document.createElement("span");
+      stB.className = "notice-badge" + (r.status === "done" ? " done" : "");
+      stB.textContent = reqStatusLabel(r.status);
+
+      leftTags.appendChild(catB);
+      leftTags.appendChild(stB);
+
+      var dt = document.createElement("span");
+      dt.textContent = (r.apt ? r.apt + " • " : "") + (r.date || "");
+
+      top.appendChild(leftTags);
+      top.appendChild(dt);
+
+      var p = document.createElement("p");
+      p.style.color = "#ffffff";
+      p.style.marginBottom = "10px";
+      p.textContent = loc(r.text);
+
+      var stepBtn = document.createElement("button");
+      stepBtn.type = "button";
+      stepBtn.className = "mini-btn";
+      stepBtn.textContent = tr("nextStatus");
+      stepBtn.addEventListener("click", function () {
+        var order = ["new", "work", "done"];
+        var all = getRequests().map(function (item) {
+          if (item.id === r.id) {
+            var nextIdx = (order.indexOf(item.status) + 1) % order.length;
+            return Object.assign({}, item, { status: order[nextIdx] });
+          }
+          return item;
+        });
+        saveJson(KEYS.requests, all);
+        renderRequests();
+      });
+
+      card.appendChild(top);
+      card.appendChild(p);
+      card.appendChild(stepBtn);
+      box.appendChild(card);
+    });
+  }
+
+  $$("#requestFilters .flt-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      reqFilter = btn.dataset.rflt || "all";
+      $$("#requestFilters .flt-btn").forEach(function (b) { b.classList.toggle("on", b === btn); });
+      renderRequests();
+    });
+  });
+
+  function openRequestModal() {
+    var p = getProfile();
+    $("#rApt").value = p.apt || "";
+    $("#rText").value = "";
+    $("#rCat").value = "repair";
+    requestModal.classList.add("open");
+    $("#rText").focus();
+  }
+
+  function closeRequestModal() { requestModal.classList.remove("open"); }
+  $("#openRequestModalBtn").addEventListener("click", openRequestModal);
+  $("#requestModalClose").addEventListener("click", closeRequestModal);
+  $("#requestModalCancel").addEventListener("click", closeRequestModal);
+  requestModal.addEventListener("click", function (e) { if (e.target === requestModal) closeRequestModal(); });
+
+  $("#requestForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var aptVal = $("#rApt").value.trim();
+    var txtVal = $("#rText").value.trim();
+    if (!txtVal) return;
+
+    var all = getRequests();
+    all.unshift({
+      id: "r_" + Date.now(),
+      cat: $("#rCat").value || "repair",
+      apt: aptVal,
+      date: new Date().toISOString().slice(0, 10),
+      status: "new",
+      text: { ru: txtVal, en: txtVal, tr: txtVal }
+    });
+    saveJson(KEYS.requests, all);
+    closeRequestModal();
+    renderRequests();
+    toast(tr("requestSent"));
+  });
+
+  function renderPolls() {
+    var box = $("#pollsList");
+    var votes = loadJson(KEYS.votes, {}) || {};
+    box.innerHTML = "";
+
+    POLLS_DATA.forEach(function (poll) {
+      var card = document.createElement("article");
+      card.className = "notice-row";
+
+      var chosen = typeof votes[poll.id] === "number" ? votes[poll.id] : -1;
+      var total = poll.options.reduce(function (acc, o, i) {
+        return acc + o.base + (chosen === i ? 1 : 0);
+      }, 0);
+
+      var top = document.createElement("div");
+      top.className = "notice-top";
+      var dt = document.createElement("span");
+      dt.textContent = poll.date;
+      var cnt = document.createElement("span");
+      cnt.textContent = total + " " + tr("votesCount");
+      top.appendChild(dt);
+      top.appendChild(cnt);
+
+      var h3 = document.createElement("h3");
+      h3.textContent = loc(poll.question);
+
+      card.appendChild(top);
+      card.appendChild(h3);
+
+      poll.options.forEach(function (opt, idx) {
+        var count = opt.base + (chosen === idx ? 1 : 0);
+        var pct = total > 0 ? Math.round((count / total) * 100) : 0;
+
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "poll-opt" + (chosen === idx ? " voted" : "");
+
+        var head = document.createElement("div");
+        head.className = "poll-opt-head";
+        var lbl = document.createElement("span");
+        lbl.textContent = loc(opt);
+        var val = document.createElement("span");
+        val.textContent = pct + "% (" + count + ")";
+        head.appendChild(lbl);
+        head.appendChild(val);
+
+        var bar = document.createElement("div");
+        bar.className = "poll-bar";
+        var fill = document.createElement("i");
+        fill.style.width = pct + "%";
+        bar.appendChild(fill);
+
+        btn.appendChild(head);
+        btn.appendChild(bar);
+        btn.addEventListener("click", function () {
+          var nextVotes = Object.assign({}, loadJson(KEYS.votes, {}) || {});
+          nextVotes[poll.id] = idx;
+          saveJson(KEYS.votes, nextVotes);
+          renderPolls();
+          toast(tr("voteSaved"));
+        });
+
+        card.appendChild(btn);
+      });
+
+      box.appendChild(card);
+    });
+  }
+
+  function renderSchedule() {
+    var box = $("#scheduleList");
+    box.innerHTML = "";
+
+    SCHEDULE_DATA.filter(function (s) {
+      return schedFilter === "all" || s.cat === schedFilter;
+    }).forEach(function (s) {
+      var row = document.createElement("div");
+      row.className = "place-card";
+
+      var left = document.createElement("div");
+      var title = document.createElement("div");
+      title.className = "place-title";
+      title.textContent = loc(s.title);
+
+      var meta = document.createElement("div");
+      meta.className = "place-meta";
+      meta.textContent = loc(s.note);
+
+      left.appendChild(title);
+      left.appendChild(meta);
+
+      var badge = document.createElement("span");
+      badge.className = "notice-badge";
+      badge.style.whiteSpace = "nowrap";
+      badge.textContent = loc(s.time);
+
+      row.appendChild(left);
+      row.appendChild(badge);
+      box.appendChild(row);
+    });
+  }
+
+  $$("#scheduleFilters .flt-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      schedFilter = btn.dataset.sflt || "all";
+      $$("#scheduleFilters .flt-btn").forEach(function (b) { b.classList.toggle("on", b === btn); });
+      renderSchedule();
+    });
+  });
+
+  function renderBudget() {
+    var box = $("#budgetList");
+    box.innerHTML = "";
+
+    BUDGET_DATA.forEach(function (item) {
+      var row = document.createElement("div");
+      row.className = "place-card";
+
+      var left = document.createElement("div");
+      var title = document.createElement("div");
+      title.className = "place-title";
+      title.textContent = loc(item.title);
+
+      var meta = document.createElement("div");
+      meta.className = "place-meta";
+      meta.textContent = loc(item.meta);
+
+      left.appendChild(title);
+      left.appendChild(meta);
+
+      var amt = document.createElement("span");
+      amt.className = "notice-badge done";
+      amt.style.whiteSpace = "nowrap";
+      amt.textContent = item.amount;
+
+      row.appendChild(left);
+      row.appendChild(amt);
+      box.appendChild(row);
+    });
+  }
+
+  function normalizePhone(raw) {
+    var cleaned = String(raw || "").trim().replace(/[^\d+]/g, "");
+    if (!cleaned) return "";
+    return cleaned.charAt(0) === "+" ? cleaned : "+" + cleaned;
+  }
+
+  function getAuthState() {
+    return Object.assign({ phone: "", verified: false }, loadJson(KEYS.auth, null) || {});
+  }
+
+  function setAuthState(next) {
+    saveJson(KEYS.auth, next);
+    renderAuthUi();
+  }
+
+  function hasSupabaseCreds() {
+    return !!(SUPABASE_CONFIG.url && SUPABASE_CONFIG.anonKey);
+  }
+
+  function supabaseAuthRequest(path, bodyObj) {
+    if (!hasSupabaseCreds()) return Promise.resolve({ localOnly: true });
+    return fetch(SUPABASE_CONFIG.url.replace(/\/+$/, "") + "/auth/v1/" + path, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": SUPABASE_CONFIG.anonKey,
+        "Authorization": "Bearer " + SUPABASE_CONFIG.anonKey
+      },
+      body: JSON.stringify(bodyObj)
+    }).then(function (res) {
+      return res.json().then(function (data) {
+        if (!res.ok) {
+          throw new Error((data && (data.msg || data.message || data.error_description)) || "Supabase error");
+        }
+        return data;
+      });
+    });
+  }
+
+  function renderAuthUi() {
+    var st = getAuthState();
+    $$("#authModeTabs button").forEach(function (b) {
+      b.classList.toggle("on", b.dataset.authmode === authMode);
+    });
+    $("#authPassCol").style.display = authMode === "reset" ? "none" : "flex";
+    $("#authNewPassCol").style.display = authMode === "reset" ? "flex" : "none";
+    $("#signOutPhoneBtn").style.display = st.verified ? "inline-flex" : "none";
+    if (st.phone && !$("#authPhone").value) $("#authPhone").value = st.phone;
+
+    if (st.verified && st.phone) {
+      $("#authStatusLine").textContent = tr("authVerified") + st.phone;
+    } else {
+      $("#authStatusLine").textContent = tr("authGuest");
+    }
+  }
+
+  $$("#authModeTabs button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      authMode = b.dataset.authmode || "login";
+      renderAuthUi();
+    });
+  });
+
+  $("#sendSmsCodeBtn").addEventListener("click", function () {
+    var phone = normalizePhone($("#authPhone").value);
+    if (!phone) {
+      toast(tr("enterPhoneToast"));
+      return;
+    }
+    var pass = $("#authPass").value;
+    var payload = authMode === "register" && pass
+      ? { phone: phone, password: pass, options: { channel: "sms" } }
+      : { phone: phone, options: { channel: "sms" } };
+
+    supabaseAuthRequest("otp", payload).then(function () {
+      toast(tr("codeSentToast") + " " + phone);
+    }).catch(function (err) {
+      toast(err.message || "SMS error");
+    });
+  });
+
+  $("#verifySmsCodeBtn").addEventListener("click", function () {
+    var phone = normalizePhone($("#authPhone").value);
+    var token = ($("#authOtp").value || "").trim();
+    if (!phone) {
+      toast(tr("enterPhoneToast"));
+      return;
+    }
+    if (!token) {
+      toast(tr("enterCodeToast"));
+      return;
+    }
+
+    supabaseAuthRequest("verify", {
+      type: "sms",
+      phone: phone,
+      token: token
+    }).then(function (data) {
+      setAuthState({ phone: phone, verified: true });
+      $("#pPhone").value = phone;
+      var nextPass = ($("#authNewPass").value || "").trim();
+      if (authMode === "reset" && nextPass && hasSupabaseCreds() && data && data.access_token) {
+        return fetch(SUPABASE_CONFIG.url.replace(/\/+$/, "") + "/auth/v1/user", {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": SUPABASE_CONFIG.anonKey,
+            "Authorization": "Bearer " + data.access_token
+          },
+          body: JSON.stringify({ password: nextPass })
+        }).then(function () {
+          toast(tr("passUpdatedToast"));
+        });
+      }
+      toast(authMode === "reset" ? tr("passUpdatedToast") : tr("phoneConfirmedToast"));
+    }).catch(function (err) {
+      toast(err.message || "OTP error");
+    });
+  });
+
+  $("#signOutPhoneBtn").addEventListener("click", function () {
+    setAuthState({ phone: "", verified: false });
+    $("#authOtp").value = "";
+    $("#authNewPass").value = "";
+    toast(tr("signedOutToast"));
+  });
+
+  function getProfile() {
+    return Object.assign({}, DEFAULT_PROFILE, loadJson(KEYS.profile, null) || {});
+  }
+
+  function fillProfile() {
+    var p = getProfile();
+    var st = getAuthState();
+    $("#pName").value = p.name;
+    $("#pApt").value = p.apt;
+    $("#pPhone").value = st.verified && st.phone ? st.phone : p.phone;
+  }
+
+  function setEditMode(on) {
+    editingProfile = !!on;
+    $("#pName").readOnly = !editingProfile;
+    $("#pApt").readOnly = !editingProfile;
+    $("#pPhone").readOnly = !editingProfile;
+    $("#saveProfileBtn").style.display = editingProfile ? "inline-flex" : "none";
+    $("#cancelProfileBtn").style.display = editingProfile ? "inline-flex" : "none";
+    $("#editProfileBtn").textContent = editingProfile ? tr("saveBtn") : tr("editBtn");
+    if (editingProfile) $("#pName").focus();
+  }
+
+  $("#editProfileBtn").addEventListener("click", function () {
+    if (!editingProfile) setEditMode(true);
+    else $("#profileForm").requestSubmit();
+  });
+
+  $("#cancelProfileBtn").addEventListener("click", function () {
+    fillProfile();
+    setEditMode(false);
+  });
+
+  $("#profileForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    saveJson(KEYS.profile, {
+      name: $("#pName").value.trim() || DEFAULT_PROFILE.name,
+      apt: $("#pApt").value.trim() || DEFAULT_PROFILE.apt,
+      phone: $("#pPhone").value.trim() || DEFAULT_PROFILE.phone
+    });
+    setEditMode(false);
+    toast(tr("profileSaved"));
+  });
+
+  var TEXT_MAP = [
+    "hdrLocation", "navHome", "navPhotos", "navNotices", "navContacts", "navNearby",
+    "navRequests", "navPolls", "navSchedule", "navBudget", "navProfile",
+    "homeTitle", "homeDesc", "btnDay", "btnEve", "archBadge", "archAmenities",
+    "lbCloseBtn", "noticeModalCancel", "noticeModalClose", "noticesTitle",
+    "nFltAll", "nFltService", "nFltBoard", "nFltLife",
+    "openNoticeModalBtn", "noticeModalTitle", "lblNoticeCat", "lblNoticeTitle", "lblNoticeBody", "lblNoticeAttach", "noticeModalSubmit",
+    "contactsTitle", "nearbyTitle",
+    "mFltAll", "mFltSea", "mFltMarket", "mFltCafe", "mFltHealth", "mFltPark",
+    "nearbyHint", "gmapsLink",
+    "requestsTitle", "rFltAll", "rFltRepair", "rFltAccess", "rFltGrounds", "openRequestModalBtn",
+    "requestModalTitle", "requestModalClose", "requestModalCancel", "lblReqCat", "lblReqApt", "lblReqText", "requestModalSubmit",
+    "pollsTitle", "scheduleTitle", "sFltAll", "sFltRec", "sFltWaste", "sFltTrans",
+    "budgetTitle", "kpiAidatLbl", "kpiFundLbl", "kpiReserveLbl",
+    "profileHeading", "saveProfileBtn", "cancelProfileBtn", "lblName", "lblApt", "lblPhone",
+    "tabAuthLogin", "tabAuthReg", "tabAuthReset", "lblAuthPhone", "lblAuthPass", "lblAuthOtp", "lblAuthNewPass",
+    "sendSmsCodeBtn", "verifySmsCodeBtn", "signOutPhoneBtn"
+  ];
+
+  function applyLang(l) {
+    if (["ru", "en", "tr"].indexOf(l) === -1) l = "ru";
+    lang = l;
+    saveJson(KEYS.lang, lang);
+    document.documentElement.lang = lang;
+    document.title = tr("pageTitle");
+
+    $$("#langSwitch button").forEach(function (b) { b.classList.toggle("on", b.dataset.lang === lang); });
+
+    TEXT_MAP.forEach(function (id) {
+      var el = $("#" + id);
+      if (el) el.textContent = tr(id);
+    });
+
+    $$("[data-i18n]").forEach(function (el) {
+      el.textContent = tr(el.dataset.i18n);
+    });
+
+    $("#optService").textContent = tr("nFltService");
+    $("#optBoard").textContent = tr("nFltBoard");
+    $("#optLife").textContent = tr("nFltLife");
+
+    $("#optReqRepair").textContent = tr("rFltRepair");
+    $("#optReqAccess").textContent = tr("rFltAccess");
+    $("#optReqGrounds").textContent = tr("rFltGrounds");
+
+    if (!editingProfile) $("#editProfileBtn").textContent = tr("editBtn");
+
+    setMood(mood);
+    renderAuthUi();
+    renderNotices();
+    renderContacts();
+    renderNearby();
+    renderRequests();
+    renderPolls();
+    renderSchedule();
+    renderBudget();
+  }
+
+  $$("#langSwitch button").forEach(function (b) {
+    b.addEventListener("click", function () { applyLang(b.dataset.lang); });
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") {
+      closeLb();
+      closeNoticeModal();
+      closeRequestModal();
+    }
+  });
+
+  fillProfile();
+  applyLang(lang);
+  var hashView = location.hash.slice(1);
+  if (VIEWS.indexOf(hashView) > -1) goView(hashView);
+})();
 </script>
 </body>
 </html>
