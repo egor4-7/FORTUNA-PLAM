@@ -2,1043 +2,627 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <title>FORTUNA PLAM — Официальный портал жилого комплекса</title>
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Supabase JS SDK -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              800: '#163252',
+              900: '#0F233C',
+            },
+            tealbrand: {
+              600: '#0D9488',
+              700: '#0F766E',
+              800: '#115E59',
+            }
+          }
+        }
+      }
+    };
+  </script>
   <style>
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
     }
+
     html, body {
       margin: 0;
       padding: 0;
       width: 100%;
       height: 100dvh;
       overflow: hidden;
-      background-color: #f4f6f8;
-      color: #0f172a;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background-color: #F4F6F9;
+      color: #0F172A;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
     }
-    #fp-viewport {
+
+    /* Fixed Top Header (64px) */
+    #app-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 64px;
       width: 100vw;
-      height: calc(100dvh - 60px - 50px);
-      margin-top: 60px;
-      overflow: hidden;
-      position: relative;
-    }
-    #fp-track {
+      max-width: 100vw;
+      overflow-x: hidden;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.98);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid #E2E8F0;
       display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+      gap: 6px;
+    }
+    @media (min-width: 768px) {
+      #app-header {
+        padding: 0 16px;
+        gap: 10px;
+      }
+    }
+
+    /* Single-row Center Menu for Tablet & Desktop (>= 768px) */
+    #header-nav {
+      display: none;
+    }
+    @media (min-width: 768px) {
+      #header-nav {
+        flex: 1 1 auto;
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        overflow-x: auto;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+        padding: 4px 2px;
+      }
+      #header-nav::-webkit-scrollbar {
+        display: none;
+      }
+    }
+    @media (min-width: 768px) and (max-width: 1180px) {
+      #header-nav {
+        justify-content: flex-start;
+      }
+    }
+
+    /* Main Slider Viewport strictly between Header (64px) and Bottom Bar (52px) */
+    #viewport {
+      position: fixed;
+      top: 64px;
+      bottom: 52px;
+      left: 0;
+      right: 0;
+      width: 100vw;
+      height: calc(100dvh - 64px - 52px);
+      overflow: hidden;
+      z-index: 10;
+      touch-action: pan-y;
+    }
+
+    /* 7-Slide Horizontal Track */
+    #slider-track {
+      display: flex;
+      flex-direction: row;
       width: 700vw;
       height: 100%;
       transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
       will-change: transform;
     }
-    .fp-slide {
+
+    /* Individual Full-Viewport Slide (always aligned from top so nothing is clipped under header) */
+    .slide {
       width: 100vw;
       min-width: 100vw;
       max-width: 100vw;
+      height: calc(100dvh - 64px - 52px);
       flex: 0 0 100vw;
-      height: 100%;
       overflow-y: auto;
       overflow-x: hidden;
-      padding: 16px;
       display: flex;
       flex-direction: column;
       justify-content: flex-start;
+      padding: 16px 18px 28px 18px;
     }
-    .fp-slide::-webkit-scrollbar {
+    @media (max-width: 640px) {
+      .slide {
+        padding: 12px 12px 24px 12px;
+      }
+    }
+
+    /* Fixed Bottom Bar (52px) */
+    #bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 52px;
+      width: 100vw;
+      z-index: 40;
+      background: #FFFFFF;
+      border-top: 1px solid #E2E8F0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+    }
+
+    .slide::-webkit-scrollbar {
       width: 5px;
     }
-    .fp-slide::-webkit-scrollbar-thumb {
-      background: #cbd5e1;
-      border-radius: 999px;
+    .slide::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
     }
   </style>
-  <script>
-    // Глобальное состояние и функции объявляются в <head> на window до рендера DOM
-    window.FP_STATE = {
-      slide: 0,
-      totalSlides: 7,
-      lang: 'ru',
-      docFilter: 'all',
-      placeIdx: 0,
-      user: null,
-      touchStartX: 0,
-      touchStartY: 0
-    };
-
-    window.FP_I18N = {
-      ru: {
-        subtitle: 'Управление ЖК • Газипаша',
-        nav: ['Главная', 'Документы', 'Финансы', 'Решения правления', 'Галерея', 'Рядом / Карта', 'Контакты'],
-        cabinetBtn: 'Кабинет',
-        cabinetFullBtn: 'Кабинет жильца',
-        address: 'махалле Пазарджи, улица Хаджи Муса, No: 64-66, район Газипаша, Анталья',
-        heroTitle: 'FORTUNA PLAM',
-        heroLead: 'Управление и отчетность жилого комплекса',
-        heroDesc: 'Официальный портал собственников: устав товарищества, годовая смета расходов на 2026 год, акты ревизионной комиссии, решения правления и актуальная информация нашего дома.',
-        btnBudget: 'Смета 2026',
-        btnAudit: 'Отчет ревизоров',
-        btnAllDocs: 'Все документы',
-        noticeBadge: 'ВАЖНОЕ ОБЪЯВЛЕНИЕ',
-        noticeTitle: 'Общее ежегодное собрание собственников ЖК FORTUNA PLAM',
-        noticeDateLabel: 'Дата и время:',
-        noticeDateVal: '15 декабря 2026 г. в 18:00',
-        noticePlaceLabel: 'Место проведения:',
-        noticePlaceVal: 'Беседка на территории комплекса (ул. Хаджи Муса, 64-66)',
-        noticeAgenda: 'Повестка: утверждение сметы на 2026–2027 гг., отчет ревизионной комиссии, модернизация видеонаблюдения и благоустройство.',
-        docsHeading: 'Документация и отчетность',
-        tabs: { all: 'Все', charter: '1. Устав', finance: '2. Финансы', board: '3. Решения', contracts: '4. Договоры', archive: '5. Архив' },
-        btnPreview: 'Просмотр',
-        btnDownload: 'Скачать',
-        finHeading: 'Финансовая отчетность и сметы',
-        finSub: 'Прозрачный учет поступлений айдата и расходов на содержание комплекса',
-        boardHeading: 'Решения правления и приказы',
-        boardSub: 'Действующие протоколы правления и распоряжения председателя',
-        galHeading: 'Фотогалерея территории и инфраструктуры',
-        galSub: 'Нажмите на любую фотографию для просмотра в полном размере',
-        mapHeading: 'Карта ближайших мест от дома',
-        mapOpenGoogle: 'Открыть маршрут в Google Картах',
-        contactsHeading: 'Контакты и реквизиты товарищества',
-        back: 'Назад',
-        next: 'Далее'
-      },
-      tr: {
-        subtitle: 'Site Yönetimi • Gazipaşa',
-        nav: ['Ana Sayfa', 'Belgeler', 'Finans', 'Yönetim Kararları', 'Galeri', 'Çevre / Harita', 'İletişim'],
-        cabinetBtn: 'Panel',
-        cabinetFullBtn: 'Sakin Paneli',
-        address: 'Pazarcı Mah., Hacı Musa Sok., No: 64-66, Gazipaşa / Antalya',
-        heroTitle: 'FORTUNA PLAM',
-        heroLead: 'Site Yönetimi ve Şeffaf Raporlama Portalı',
-        heroDesc: 'Kat malikleri resmi bilgi sistemi: yönetim planı, 2026 yılı işletme bütçesi, denetim kurulu raporları, yönetim kurulu kararları ve site duyuruları.',
-        btnBudget: '2026 Bütçesi',
-        btnAudit: 'Denetim Raporu',
-        btnAllDocs: 'Tüm Belgeler',
-        noticeBadge: 'ÖNEMLİ DUYURU',
-        noticeTitle: 'FORTUNA PLAM Yıllık Olağan Kat Malikleri Genel Kurul Toplantısı',
-        noticeDateLabel: 'Tarih ve Saat:',
-        noticeDateVal: '15 Aralık 2026, Saat 18:00',
-        noticePlaceLabel: 'Toplantı Yeri:',
-        noticePlaceVal: 'Site İçi Kamelya Alanı (Hacı Musa Sok. No: 64-66)',
-        noticeAgenda: 'Gündem: 2026–2027 işletme projesinin onaylanması, denetim kurulu raporu ve ortak alan bakımı.',
-        docsHeading: 'Belgeler ve Raporlama',
-        tabs: { all: 'Tümü', charter: '1. Yönetim Planı', finance: '2. Finans', board: '3. Kararlar', contracts: '4. Sözleşmeler', archive: '5. Arşiv' },
-        btnPreview: 'Görüntüle',
-        btnDownload: 'İndir',
-        finHeading: 'Finansal Raporlar ve Bütçe',
-        finSub: 'Aidat gelirleri ve site bakım giderlerinin şeffaf dökümü',
-        boardHeading: 'Yönetim Kurulu Kararları ve Emirler',
-        boardSub: 'Güncel yönetim kurulu tutanakları ve başkanlık talimatları',
-        galHeading: 'Site ve Altyapı Fotoğraf Galerisi',
-        galSub: 'Tam boyutta görüntülemek için fotoğrafa tıklayın',
-        mapHeading: 'Evden Yakın Noktalara Rota Haritası',
-        mapOpenGoogle: 'Google Haritalar’da Rotayı Aç',
-        contactsHeading: 'Site Yönetimi İletişim ve Banka Bilgileri',
-        back: 'Geri',
-        next: 'İleri'
-      },
-      en: {
-        subtitle: 'Residence Management • Gazipaşa',
-        nav: ['Home', 'Documents', 'Finance', 'Board Decisions', 'Gallery', 'Nearby / Map', 'Contacts'],
-        cabinetBtn: 'Portal',
-        cabinetFullBtn: 'Resident Portal',
-        address: 'Pazarcı Neighborhood, Hacı Musa Street, No: 64-66, Gazipaşa, Antalya',
-        heroTitle: 'FORTUNA PLAM',
-        heroLead: 'Residential Complex Management & Reporting',
-        heroDesc: 'Official homeowners portal: management charter, 2026 annual budget, audit commission reports, board resolutions, and complex announcements.',
-        btnBudget: '2026 Budget',
-        btnAudit: 'Audit Report',
-        btnAllDocs: 'All Documents',
-        noticeBadge: 'IMPORTANT ANNOUNCEMENT',
-        noticeTitle: 'Annual General Meeting of FORTUNA PLAM Homeowners',
-        noticeDateLabel: 'Date & Time:',
-        noticeDateVal: 'December 15, 2026 at 18:00',
-        noticePlaceLabel: 'Venue:',
-        noticePlaceVal: 'Garden Gazebo at FORTUNA PLAM (Hacı Musa St. 64-66)',
-        noticeAgenda: 'Agenda: approval of the 2026–2027 operating budget, audit committee report, and territory maintenance.',
-        docsHeading: 'Documentation & Reporting',
-        tabs: { all: 'All', charter: '1. Charter', finance: '2. Finance', board: '3. Decisions', contracts: '4. Contracts', archive: '5. Archive' },
-        btnPreview: 'Preview',
-        btnDownload: 'Download',
-        finHeading: 'Financial Reports & Budgets',
-        finSub: 'Transparent accounting of monthly dues (aidat) and maintenance expenses',
-        boardHeading: 'Board Resolutions & Orders',
-        boardSub: 'Active management board protocols and chairman directives',
-        galHeading: 'Territory & Infrastructure Gallery',
-        galSub: 'Click any photograph to view in full resolution',
-        mapHeading: 'Map of Nearby Places from Home',
-        mapOpenGoogle: 'Open Route in Google Maps',
-        contactsHeading: 'Management Contacts & Bank Details',
-        back: 'Back',
-        next: 'Next'
-      }
-    };
-
-    window.FP_DOCS = [
-      {
-        id: 'charter',
-        cat: 'charter',
-        badge: { ru: '1. Устав и правовая база', tr: '1. Yönetim Planı', en: '1. Charter & Law' },
-        date: '10.01.2026',
-        size: '1.2 МБ',
-        title: {
-          ru: 'Устав товарищества собственников FORTUNA PLAM (Yönetim Planı)',
-          tr: 'FORTUNA PLAM Kat Malikleri Yönetim Planı',
-          en: 'FORTUNA PLAM Homeowners Management Charter (Yönetim Planı)'
-        },
-        desc: {
-          ru: 'Основной учредительный документ, определяющий права и обязанности собственников, порядок пользования бассейном, сауной, парковкой и правила проживания.',
-          tr: 'Kat maliklerinin hak ve yükümlülüklerini, havuz, sauna ve otopark kullanım kurallarını belirleyen temel yönetim belgesi.',
-          en: 'Core governing document defining homeowner rights, pool, sauna, and parking regulations, and residential bylaws.'
-        },
-        content: 'Официальный Устав (Yönetim Planı) ЖК FORTUNA PLAM, адрес: махалле Пазарджи, ул. Хаджи Муса, No: 64-66, район Газипаша, Анталья.'
-      },
-      {
-        id: 'law',
-        cat: 'charter',
-        badge: { ru: '1. Устав и правовая база', tr: '1. Mevzuat', en: '1. Legislation' },
-        date: '12.01.2026',
-        size: '840 КБ',
-        title: {
-          ru: 'Закон о кондоминиумах (Kat Mülkiyeti Kanunu) и нормативные акты',
-          tr: 'Kat Mülkiyeti Kanunu (KMK) ve İlgili Yönetmelikler',
-          en: 'Turkish Condominium Law (Kat Mülkiyeti Kanunu) & Regulations'
-        },
-        desc: {
-          ru: 'Выдержки из законодательства Турецкой Республики о собраниях собственников, кворуме, начислении айдата и ответственности управляющих органов.',
-          tr: 'Genel kurul toplantıları, yeter sayı, aidat hesaplaması ve yönetim kurulu sorumluluklarına dair T.C. mevzuat özetleri.',
-          en: 'Excerpts from Turkish legislation regarding homeowner meetings, quorum, monthly dues calculation, and board liability.'
-        },
-        content: 'Свод нормативных положений Закона № 634 (Kat Mülkiyeti Kanunu) для собственников ЖК FORTUNA PLAM.'
-      },
-      {
-        id: 'budget2026',
-        cat: 'finance',
-        badge: { ru: '2. Финансы', tr: '2. Finans', en: '2. Finance' },
-        date: '01.02.2026',
-        size: '540 КБ',
-        title: {
-          ru: 'Смета доходов и расходов FORTUNA PLAM на 2026 год',
-          tr: 'FORTUNA PLAM 2026 Yılı İşletme Bütçesi',
-          en: 'FORTUNA PLAM 2026 Annual Operating Budget'
-        },
-        desc: {
-          ru: 'Детальный финансовый план на 2026 год: обслуживание бассейна, зарплата персонала, электроэнергия, лифт, уборка и расчет ежемесячного айдата.',
-          tr: '2026 yılı detaylı mali planı: havuz bakımı, personel giderleri, elektrik, asansör, temizlik ve aylık aidat hesaplaması.',
-          en: 'Detailed 2026 financial plan: pool maintenance, staff payroll, electricity, elevator service, cleaning, and monthly aidat calculation.'
-        },
-        content: 'Смета на 2026 год: общий годовой бюджет 1 440 000 TRY. Ежемесячный айдат: 2 500 TRY с квартиры.'
-      },
-      {
-        id: 'audit2026',
-        cat: 'finance',
-        badge: { ru: '2. Финансы', tr: '2. Finans', en: '2. Finance' },
-        date: '05.11.2026',
-        size: '485 КБ',
-        title: {
-          ru: 'Отчет ревизионной комиссии по проверке финансовой деятельности',
-          tr: 'Denetim Kurulu Mali Faaliyet İnceleme Raporu',
-          en: 'Audit Commission Financial Inspection Report'
-        },
-        desc: {
-          ru: 'Акт проверки движения денежных средств по расчетным счетам, сверка квитанций подрядчиков и подтверждение остатка резервного фонда.',
-          tr: 'Banka hesap hareketleri inceleme tutanağı, yüklenici fatura mutabakatı ve yedek akçe bakiye onayı.',
-          en: 'Verification act of bank account cash flows, contractor invoice reconciliation, and reserve fund balance confirmation.'
-        },
-        content: 'Ревизионная комиссия подтверждает целевое расходование средств за 2026 год. Остаток резервного фонда: 318 500 TRY.'
-      },
-      {
-        id: 'board2026',
-        cat: 'board',
-        badge: { ru: '3. Решения и Приказы', tr: '3. Kararlar', en: '3. Decisions' },
-        date: '25.11.2026',
-        size: '290 КБ',
-        title: {
-          ru: 'Протокол правления № 14 и приказ председателя о подготовке к зиме',
-          tr: 'Yönetim Kurulu 14 No’lu Karar ve Kış Bakım Talimatı',
-          en: 'Board Protocol No. 14 & Chairman Winter Maintenance Order'
-        },
-        desc: {
-          ru: 'График работы сауны и комнаты отдыха в зимний сезон, консервация уличного бассейна и регламент парковки велосипедов и авто.',
-          tr: 'Kış sezonu sauna ve dinlenme odası çalışma saatleri, açık havuz bakımı ve bisiklet/araç otopark düzenlemesi.',
-          en: 'Winter operating hours for the sauna and lounge, outdoor pool winterization, and bicycle/car parking rules.'
-        },
-        content: 'Приказ председателя ЖК FORTUNA PLAM: сауна работает ежедневно с 16:00 до 21:00 по предварительной записи.'
-      },
-      {
-        id: 'contracts',
-        cat: 'contracts',
-        badge: { ru: '4. Договоры', tr: '4. Sözleşmeler', en: '4. Contracts' },
-        date: '15.02.2026',
-        size: '610 КБ',
-        title: {
-          ru: 'Договоры с ресурсоснабжающими и сервисными организациями (ТКО, электричество, лифт)',
-          tr: 'Elektrik, Atık Yönetimi ve Asansör Bakım Sözleşmeleri',
-          en: 'Utility & Service Provider Contracts (Waste, Electricity, Elevator)'
-        },
-        desc: {
-          ru: 'Реестр действующих договоров: CK Akdeniz Elektrik, муниципальный вывоз ТКО Газипаша, сервисное обслуживание лифта и бассейна.',
-          tr: 'Aktif sözleşmeler listesi: CK Akdeniz Elektrik, Gazipaşa Belediyesi atık toplama, asansör ve havuz bakım sözleşmeleri.',
-          en: 'Registry of active contracts: CK Akdeniz Elektrik, Gazipaşa municipal waste collection, elevator and pool maintenance.'
-        },
-        content: 'Договоры заключены на 2026 год без задолженностей. Ежемесячное ТО лифта проводится 10-го числа каждого месяца.'
-      },
-      {
-        id: 'archive',
-        cat: 'archive',
-        badge: { ru: '5. Архив', tr: '5. Arşiv', en: '5. Archive' },
-        date: '20.12.2025',
-        size: '780 КБ',
-        title: {
-          ru: 'Архив смет и протоколов общих собраний за 2024–2025 гг.',
-          tr: '2024–2025 Yılları Bütçe ve Genel Kurul Tutanak Arşivi',
-          en: 'Archive of Budgets & General Meeting Minutes (2024–2025)'
-        },
-        desc: {
-          ru: 'Исполненные сметы прошлых периодов, архивные акты ревизий и протоколы общих собраний собственников ЖК FORTUNA PLAM.',
-          tr: 'Geçmiş dönem gerçekleşen bütçeler, arşiv denetim raporları ve FORTUNA PLAM genel kurul tutanakları.',
-          en: 'Executed budgets from previous periods, archived audit reports, and general meeting minutes of FORTUNA PLAM.'
-        },
-        content: 'Архивный пакет документов за 2024 и 2025 финансовые годы.'
-      }
-    ];
-
-    window.FP_GALLERY = [
-      {
-        url: 'https://i.ibb.co/wNqgsRcJ/IMG-6254.jpg',
-        title: { ru: 'Жилой дом FORTUNA PLAM', tr: 'FORTUNA PLAM Konut Binası', en: 'FORTUNA PLAM Residential Building' }
-      },
-      {
-        url: 'https://i.ibb.co/4gCM1B3h/IMG-6213.jpg',
-        title: { ru: 'Открытый бассейн', tr: 'Açık Yüzme Havuzu', en: 'Outdoor Swimming Pool' }
-      },
-      {
-        url: 'https://i.ibb.co/xKsVc92b/IMG-6215.jpg',
-        title: { ru: 'Беседка и детская площадка', tr: 'Kamelya ve Çocuk Oyun Alanı', en: 'Gazebo & Children’s Playground' }
-      },
-      {
-        url: 'https://i.ibb.co/tprtSmdB/IMG-6217.jpg',
-        title: { ru: 'Спортзал (фитнес-зона)', tr: 'Spor Salonu (Fitness)', en: 'Fitness Center & Gym' }
-      },
-      {
-        url: 'https://i.ibb.co/n8Njc61L/IMG-6218.jpg',
-        title: { ru: 'Сауна с комнатой отдыха', tr: 'Sauna ve Dinlenme Odası', en: 'Sauna & Relaxation Lounge' }
-      },
-      {
-        url: 'https://i.ibb.co/kgCNC9yS/IMG-6221.jpg',
-        title: { ru: 'Лифтовой холл и лифт', tr: 'Asansör Holü ve Asansör', en: 'Elevator & Lobby' }
-      },
-      {
-        url: 'https://i.ibb.co/Jwf4f4vH/IMG-6216.jpg',
-        title: { ru: 'Парковка для велосипедов', tr: 'Bisiklet Park Alanı', en: 'Bicycle Parking Area' }
-      },
-      {
-        url: 'https://i.ibb.co/LdXMSfcz/IMG-6212.jpg',
-        title: { ru: 'Парковка для машин', tr: 'Araç Otoparkı', en: 'Car Parking Area' }
-      },
-      {
-        url: 'https://i.ibb.co/FqwGs12d/IMG-6222.jpg',
-        title: { ru: 'Доска объявлений и информации', tr: 'Duyuru ve Bilgi Panosu', en: 'Information & Notice Board' }
-      }
-    ];
-
-    window.FP_PLACES = [
-      {
-        dist: { ru: '~250 м • 3 мин пешком', tr: '~250 m • 3 dk yürüyüş', en: '~250 m • 3 min walk' },
-        title: {
-          ru: 'Продуктовый супермаркет (Migros / ŞOK / A101)',
-          tr: 'Süpermarket (Migros / ŞOK / A101)',
-          en: 'Grocery Supermarket (Migros / ŞOK / A101)'
-        },
-        desc: {
-          ru: 'Прямой выход по ул. Хаджи Муса к продуктовым магазинам, пекарне и банкоматам.',
-          tr: 'Hacı Musa Sokak üzerinden marketlere, fırına ve ATM’lere doğrudan yürüyüş yolu.',
-          en: 'Direct walk along Hacı Musa Street to grocery stores, bakery, and ATMs.'
-        },
-        query: 'Migros Pazarcı Gazipaşa Antalya',
-        routeUrl: 'https://www.google.com/maps/dir/?api=1&origin=Pazarcı+Mahallesi+Hacı+Musa+Sokak+64+Gazipaşa+Antalya&destination=Migros+Pazarcı+Gazipaşa+Antalya&travelmode=walking'
-      },
-      {
-        dist: { ru: '~300 м • 4 мин пешком', tr: '~300 m • 4 dk yürüyüş', en: '~300 m • 4 min walk' },
-        title: {
-          ru: 'Аптека (Pazarcı Eczanesi)',
-          tr: 'Eczane (Pazarcı Eczanesi)',
-          en: 'Pharmacy (Pazarcı Eczanesi)'
-        },
-        desc: {
-          ru: 'Ближайшая аптека в махалле Пазарджи с русско- и англоговорящими провизорами.',
-          tr: 'Pazarcı mahallesindeki en yakın eczane, nöbetçi eczane bilgi panosu ile.',
-          en: 'Nearest pharmacy in Pazarcı neighborhood with English- and Russian-speaking staff.'
-        },
-        query: 'Pazarcı Eczanesi Gazipaşa Antalya',
-        routeUrl: 'https://www.google.com/maps/dir/?api=1&origin=Pazarcı+Mahallesi+Hacı+Musa+Sokak+64+Gazipaşa+Antalya&destination=Pazarcı+Eczanesi+Gazipaşa+Antalya&travelmode=walking'
-      },
-      {
-        dist: { ru: '~550 м • 7 мин пешком', tr: '~550 m • 7 dk yürüyüş', en: '~550 m • 7 min walk' },
-        title: {
-          ru: 'Фермерский рынок (Gazipaşa Halk Pazarı)',
-          tr: 'Semt Pazarı (Gazipaşa Halk Pazarı)',
-          en: 'Weekly Farmers’ Market (Gazipaşa Halk Pazarı)'
-        },
-        desc: {
-          ru: 'Свежие фрукты, овощи, зелень, сыры и фермерские продукты по пятницам.',
-          tr: 'Her Cuma taze meyve, sebze, peynir ve yöresel ürünlerin kurulduğu semt pazarı.',
-          en: 'Fresh fruits, vegetables, greens, cheeses, and local produce every Friday.'
-        },
-        query: 'Gazipaşa Halk Pazarı Antalya',
-        routeUrl: 'https://www.google.com/maps/dir/?api=1&origin=Pazarcı+Mahallesi+Hacı+Musa+Sokak+64+Gazipaşa+Antalya&destination=Gazipaşa+Halk+Pazarı+Antalya&travelmode=walking'
-      },
-      {
-        dist: { ru: '~1.4 км • 4 мин на авто', tr: '~1.4 km • 4 dk araçla', en: '~1.4 km • 4 min drive' },
-        title: {
-          ru: 'Государственная больница (Gazipaşa Devlet Hastanesi)',
-          tr: 'Gazipaşa Devlet Hastanesi',
-          en: 'Gazipaşa State Hospital'
-        },
-        desc: {
-          ru: 'Круглосуточное отделение неотложной помощи (Acil) и поликлиника.',
-          tr: '7/24 Acil Servis ve poliklinik hizmetleri.',
-          en: '24/7 Emergency Department (Acil) and outpatient clinics.'
-        },
-        query: 'Gazipaşa Devlet Hastanesi Antalya',
-        routeUrl: 'https://www.google.com/maps/dir/?api=1&origin=Pazarcı+Mahallesi+Hacı+Musa+Sokak+64+Gazipaşa+Antalya&destination=Gazipaşa+Devlet+Hastanesi+Antalya&travelmode=driving'
-      },
-      {
-        dist: { ru: '~1.8 км • 5 мин на авто / вело', tr: '~1.8 km • 5 dk araç / bisiklet', en: '~1.8 km • 5 min drive / bike' },
-        title: {
-          ru: 'Пляж Селинус и набережная (Selinus Sahili)',
-          tr: 'Selinus Sahili ve Yürüyüş Yolu',
-          en: 'Selinus Beach & Promenade'
-        },
-        desc: {
-          ru: 'Благоустроенный песчано-галечный пляж, кафе и прогулочная набережная.',
-          tr: 'Düzenli kumsal, kafeler ve sahil yürüyüş parkuru.',
-          en: 'Landscaped sandy-pebble beach, seaside cafes, and walking promenade.'
-        },
-        query: 'Selinus Sahili Gazipaşa Antalya',
-        routeUrl: 'https://www.google.com/maps/dir/?api=1&origin=Pazarcı+Mahallesi+Hacı+Musa+Sokak+64+Gazipaşa+Antalya&destination=Selinus+Sahili+Gazipaşa+Antalya&travelmode=driving'
-      }
-    ];
-
-    window.fpGoTo = function(idx) {
-      var total = window.FP_STATE.totalSlides;
-      if (idx < 0) idx = 0;
-      if (idx >= total) idx = total - 1;
-      window.FP_STATE.slide = idx;
-
-      var track = document.getElementById('fp-track');
-      if (track) {
-        track.style.transform = 'translate3d(-' + (idx * 100) + 'vw, 0, 0)';
-      }
-
-      // Подсветка активного пункта в десктопном и мобильном меню
-      for (var i = 0; i < total; i++) {
-        var deskBtn = document.getElementById('nav-desk-' + i);
-        var mobBtn = document.getElementById('nav-mob-' + i);
-        var dot = document.getElementById('dot-' + i);
-        if (deskBtn) {
-          if (i === idx) {
-            deskBtn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white transition whitespace-nowrap';
-          } else {
-            deskBtn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100 transition whitespace-nowrap';
-          }
-        }
-        if (mobBtn) {
-          if (i === idx) {
-            mobBtn.className = 'px-3 py-2 rounded-xl text-left text-sm font-semibold bg-slate-900 text-white';
-          } else {
-            mobBtn.className = 'px-3 py-2 rounded-xl text-left text-sm font-medium bg-slate-50 text-slate-700 hover:bg-slate-100';
-          }
-        }
-        if (dot) {
-          dot.className = (i === idx)
-            ? 'h-2.5 w-7 rounded-full bg-slate-900 transition-all'
-            : 'h-2.5 w-2.5 rounded-full bg-slate-300 hover:bg-slate-400 transition-all';
-        }
-      }
-
-      var counter = document.getElementById('fp-counter');
-      if (counter) counter.textContent = (idx + 1) + ' / ' + total;
-
-      var prevBtn = document.getElementById('fp-prev-btn');
-      var nextBtn = document.getElementById('fp-next-btn');
-      if (prevBtn) prevBtn.disabled = (idx === 0);
-      if (nextBtn) nextBtn.disabled = (idx === total - 1);
-
-      // Закрыть мобильное меню при переходе
-      var mobDrawer = document.getElementById('fp-mobile-menu');
-      if (mobDrawer) mobDrawer.classList.add('hidden');
-    };
-
-    window.fpToggleMobileMenu = function() {
-      var mobDrawer = document.getElementById('fp-mobile-menu');
-      if (mobDrawer) mobDrawer.classList.toggle('hidden');
-    };
-
-    window.fpSetLang = function(lang) {
-      if (!window.FP_I18N[lang]) return;
-      window.FP_STATE.lang = lang;
-
-      ['ru', 'tr', 'en'].forEach(function(code) {
-        var btn = document.getElementById('lang-' + code);
-        if (btn) {
-          btn.className = (code === lang)
-            ? 'px-2 py-1 rounded-full text-[11px] font-bold bg-slate-900 text-white transition'
-            : 'px-2 py-1 rounded-full text-[11px] font-semibold text-slate-600 hover:text-slate-900 transition';
-        }
-      });
-
-      window.fpRenderAll();
-    };
-
-    window.fpFilterDocs = function(cat) {
-      window.FP_STATE.docFilter = cat;
-      window.fpRenderDocs();
-    };
-
-    window.fpOpenDoc = function(docId) {
-      var doc = window.FP_DOCS.find(function(d) { return d.id === docId; });
-      if (!doc) return;
-      var lang = window.FP_STATE.lang;
-      document.getElementById('doc-modal-badge').textContent = doc.badge[lang];
-      document.getElementById('doc-modal-title').textContent = doc.title[lang];
-      document.getElementById('doc-modal-meta').textContent = doc.date + ' • ' + doc.size;
-      document.getElementById('doc-modal-body').textContent = doc.desc[lang] + '\n\n' + doc.content;
-      document.getElementById('doc-modal').classList.remove('hidden');
-    };
-
-    window.fpCloseDoc = function() {
-      document.getElementById('doc-modal').classList.add('hidden');
-    };
-
-    window.fpDownloadDoc = function(docId) {
-      var doc = window.FP_DOCS.find(function(d) { return d.id === docId; });
-      if (!doc) return;
-      var lang = window.FP_STATE.lang;
-      var text = 'FORTUNA PLAM — ' + doc.title[lang] + '\n' +
-                 'Адрес: ' + window.FP_I18N[lang].address + '\n' +
-                 'Дата: ' + doc.date + '\n\n' +
-                 doc.desc[lang] + '\n' + doc.content;
-      var blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
-      var url = URL.createObjectURL(blob);
-      var a = document.createElement('a');
-      a.href = url;
-      a.download = 'FORTUNA_PLAM_' + doc.id + '_' + lang.toUpperCase() + '.txt';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    };
-
-    window.fpOpenPhoto = function(idx) {
-      var item = window.FP_GALLERY[idx];
-      if (!item) return;
-      var lang = window.FP_STATE.lang;
-      document.getElementById('photo-modal-img').src = item.url;
-      document.getElementById('photo-modal-caption').textContent = item.title[lang];
-      document.getElementById('photo-modal').classList.remove('hidden');
-    };
-
-    window.fpClosePhoto = function() {
-      document.getElementById('photo-modal').classList.add('hidden');
-    };
-
-    window.fpSelectPlace = function(idx) {
-      window.FP_STATE.placeIdx = idx;
-      window.fpRenderPlaces();
-    };
-
-    window.fpToggleAuth = function() {
-      document.getElementById('auth-modal').classList.toggle('hidden');
-    };
-
-    window.fpDemoLogin = function() {
-      window.FP_STATE.user = {
-        apt: '24',
-        owner: 'Егор Школьников',
-        balance: '0 TRY (Оплачено до 31.12.2026)'
-      };
-      window.fpRenderAuth();
-    };
-
-    window.fpDemoLogout = function() {
-      window.FP_STATE.user = null;
-      window.fpRenderAuth();
-    };
-
-    window.fpTouchStart = function(e) {
-      if (!e.touches || !e.touches.length) return;
-      window.FP_STATE.touchStartX = e.touches[0].clientX;
-      window.FP_STATE.touchStartY = e.touches[0].clientY;
-    };
-
-    window.fpTouchEnd = function(e) {
-      if (!e.changedTouches || !e.changedTouches.length) return;
-      var dx = e.changedTouches[0].clientX - window.FP_STATE.touchStartX;
-      var dy = e.changedTouches[0].clientY - window.FP_STATE.touchStartY;
-      if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-        if (dx < 0) {
-          window.fpGoTo(window.FP_STATE.slide + 1);
-        } else {
-          window.fpGoTo(window.FP_STATE.slide - 1);
-        }
-      }
-    };
-
-    window.fpRenderDocs = function() {
-      var lang = window.FP_STATE.lang;
-      var t = window.FP_I18N[lang];
-      var filter = window.FP_STATE.docFilter;
-
-      var tabsEl = document.getElementById('docs-tabs');
-      if (tabsEl) {
-        var keys = ['all', 'charter', 'finance', 'board', 'contracts', 'archive'];
-        tabsEl.innerHTML = keys.map(function(k) {
-          var active = (filter === k);
-          return '<button type="button" onclick="fpFilterDocs(\'' + k + '\')" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition ' +
-            (active ? 'bg-slate-900 text-white' : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-50') +
-            '">' + t.tabs[k] + '</button>';
-        }).join('');
-      }
-
-      var gridEl = document.getElementById('docs-grid');
-      if (gridEl) {
-        var list = window.FP_DOCS.filter(function(d) { return filter === 'all' || d.cat === filter; });
-        gridEl.innerHTML = list.map(function(d) {
-          return '<div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between">' +
-            '<div>' +
-              '<div class="flex items-center justify-between gap-2 mb-2">' +
-                '<span class="px-2.5 py-0.5 rounded-md bg-emerald-50 text-emerald-800 text-[11px] font-semibold">' + d.badge[lang] + '</span>' +
-                '<span class="text-[11px] text-slate-400">' + d.date + ' • ' + d.size + '</span>' +
-              '</div>' +
-              '<h3 class="text-base font-bold text-slate-900 leading-snug mb-1.5">' + d.title[lang] + '</h3>' +
-              '<p class="text-xs text-slate-600 leading-relaxed mb-4">' + d.desc[lang] + '</p>' +
-            '</div>' +
-            '<div class="grid grid-cols-2 gap-2">' +
-              '<button type="button" onclick="fpOpenDoc(\'' + d.id + '\')" class="py-2 px-3 rounded-xl border border-slate-300 text-slate-800 text-xs font-semibold hover:bg-slate-50 transition">' + t.btnPreview + '</button>' +
-              '<button type="button" onclick="fpDownloadDoc(\'' + d.id + '\')" class="py-2 px-3 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition flex items-center justify-center gap-1.5">' +
-                '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>' +
-                t.btnDownload +
-              '</button>' +
-            '</div>' +
-          '</div>';
-        }).join('');
-      }
-    };
-
-    window.fpRenderGallery = function() {
-      var lang = window.FP_STATE.lang;
-      var grid = document.getElementById('gallery-grid');
-      if (!grid) return;
-      grid.innerHTML = window.FP_GALLERY.map(function(item, idx) {
-        return '<button type="button" onclick="fpOpenPhoto(' + idx + ')" class="group relative rounded-2xl overflow-hidden bg-slate-200 border border-slate-200 aspect-[4/3] text-left shadow-sm focus:outline-none">' +
-          '<img src="' + item.url + '" alt="' + item.title[lang] + '" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />' +
-          '<div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/85 via-slate-950/40 to-transparent p-3">' +
-            '<span class="text-white text-xs sm:text-sm font-semibold block leading-tight">' + item.title[lang] + '</span>' +
-          '</div>' +
-        '</button>';
-      }).join('');
-    };
-
-    window.fpRenderPlaces = function() {
-      var lang = window.FP_STATE.lang;
-      var idx = window.FP_STATE.placeIdx;
-      var activePlace = window.FP_PLACES[idx] || window.FP_PLACES[0];
-
-      var listEl = document.getElementById('places-list');
-      if (listEl) {
-        listEl.innerHTML = window.FP_PLACES.map(function(p, i) {
-          var isSel = (i === idx);
-          return '<button type="button" onclick="fpSelectPlace(' + i + ')" class="w-full text-left p-3.5 rounded-2xl border transition ' +
-            (isSel ? 'bg-white border-emerald-600 ring-2 ring-emerald-600/20 shadow-sm' : 'bg-white border-slate-200 hover:border-slate-300') + '">' +
-            '<div class="flex items-start justify-between gap-2">' +
-              '<div>' +
-                '<div class="text-sm font-bold text-slate-900">' + p.title[lang] + '</div>' +
-                '<span class="inline-block mt-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 text-[11px] font-semibold">' + p.dist[lang] + '</span>' +
-              '</div>' +
-              '<span class="w-6 h-6 rounded-full flex items-center justify-center shrink-0 ' + (isSel ? 'bg-emerald-700 text-white' : 'bg-slate-100 text-slate-500') + '">' +
-                '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>' +
-              '</span>' +
-            '</div>' +
-            '<p class="text-xs text-slate-600 mt-1.5 leading-relaxed">' + p.desc[lang] + '</p>' +
-          '</button>';
-        }).join('');
-      }
-
-      var mapTitle = document.getElementById('map-route-title');
-      var mapDist = document.getElementById('map-route-dist');
-      var mapLink = document.getElementById('map-google-link');
-      var mapFrame = document.getElementById('map-iframe');
-
-      if (mapTitle) mapTitle.textContent = 'FORTUNA PLAM → ' + activePlace.title[lang];
-      if (mapDist) mapDist.textContent = activePlace.dist[lang];
-      if (mapLink) mapLink.href = activePlace.routeUrl;
-      if (mapFrame) {
-        mapFrame.src = 'https://maps.google.com/maps?q=' + encodeURIComponent(activePlace.query) + '&t=&z=15&ie=UTF8&iwloc=&output=embed';
-      }
-    };
-
-    window.fpRenderAuth = function() {
-      var lang = window.FP_STATE.lang;
-      var t = window.FP_I18N[lang];
-      var user = window.FP_STATE.user;
-
-      var cabShort = document.getElementById('header-cab-short');
-      var cabFull = document.getElementById('header-cab-full');
-      if (user) {
-        if (cabShort) cabShort.textContent = 'Кв. №' + user.apt;
-        if (cabFull) cabFull.textContent = 'Кв. №' + user.apt;
-      } else {
-        if (cabShort) cabShort.textContent = t.cabinetBtn;
-        if (cabFull) cabFull.textContent = t.cabinetFullBtn;
-      }
-
-      var box = document.getElementById('auth-modal-content');
-      if (!box) return;
-      if (user) {
-        box.innerHTML =
-          '<div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 mb-4">' +
-            '<div class="text-xs font-semibold text-emerald-800 uppercase">Собственник авторизован (Supabase Demo)</div>' +
-            '<div class="text-lg font-bold text-slate-900 mt-1">' + user.owner + ' • Кв. №' + user.apt + '</div>' +
-            '<div class="text-sm text-emerald-900 mt-2">Статус айдата: <strong>' + user.balance + '</strong></div>' +
-          '</div>' +
-          '<button type="button" onclick="fpDemoLogout()" class="w-full py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800">Выйти из кабинета</button>';
-      } else {
-        box.innerHTML =
-          '<p class="text-xs text-slate-600 mb-3">Демонстрационный вход в личный кабинет собственника FORTUNA PLAM (Supabase Auth) для проверки начислений айдата и квитанций.</p>' +
-          '<button type="button" onclick="fpDemoLogin()" class="w-full py-3 rounded-xl bg-emerald-700 text-white text-sm font-bold hover:bg-emerald-800 transition">Войти в демо-кабинет (Кв. №24)</button>';
-      }
-    };
-
-    window.fpRenderAll = function() {
-      var lang = window.FP_STATE.lang;
-      var t = window.FP_I18N[lang];
-
-      var subEl = document.getElementById('header-subtitle');
-      if (subEl) subEl.textContent = t.subtitle;
-
-      for (var i = 0; i < 7; i++) {
-        var dBtn = document.getElementById('nav-desk-' + i);
-        var mBtn = document.getElementById('nav-mob-' + i);
-        if (dBtn) dBtn.textContent = t.nav[i];
-        if (mBtn) mBtn.textContent = t.nav[i];
-      }
-
-      var mapText = {
-        'txt-address': t.address,
-        'txt-hero-title': t.heroTitle,
-        'txt-hero-lead': t.heroLead,
-        'txt-hero-desc': t.heroDesc,
-        'txt-btn-budget': t.btnBudget,
-        'txt-btn-audit': t.btnAudit,
-        'txt-btn-alldocs': t.btnAllDocs,
-        'txt-notice-badge': t.noticeBadge,
-        'txt-notice-title': t.noticeTitle,
-        'txt-notice-date-l': t.noticeDateLabel,
-        'txt-notice-date-v': t.noticeDateVal,
-        'txt-notice-place-l': t.noticePlaceLabel,
-        'txt-notice-place-v': t.noticePlaceVal,
-        'txt-notice-agenda': t.noticeAgenda,
-        'txt-docs-heading': t.docsHeading,
-        'txt-fin-heading': t.finHeading,
-        'txt-fin-sub': t.finSub,
-        'txt-board-heading': t.boardHeading,
-        'txt-board-sub': t.boardSub,
-        'txt-gal-heading': t.galHeading,
-        'txt-gal-sub': t.galSub,
-        'txt-map-heading': t.mapHeading,
-        'txt-map-open': t.mapOpenGoogle,
-        'txt-contacts-heading': t.contactsHeading,
-        'txt-back': t.back,
-        'txt-next': t.next
-      };
-
-      Object.keys(mapText).forEach(function(id) {
-        var el = document.getElementById(id);
-        if (el) el.textContent = mapText[id];
-      });
-
-      window.fpRenderDocs();
-      window.fpRenderGallery();
-      window.fpRenderPlaces();
-      window.fpRenderAuth();
-    };
-  </script>
 </head>
 <body>
 
-  <!-- ВЕРХНЯЯ ФИКСИРОВАННАЯ ШАПКА -->
-  <header class="fixed top-0 left-0 right-0 z-40 h-[60px] w-full max-w-[100vw] bg-white/95 backdrop-blur border-b border-slate-200 px-3 sm:px-5 flex items-center justify-between gap-2 overflow-hidden">
-    <!-- Логотип -->
-    <button type="button" onclick="fpGoTo(0)" class="flex items-center gap-2 shrink-0 text-left">
-      <span class="w-9 h-9 rounded-xl bg-slate-900 text-white font-extrabold text-xs flex items-center justify-center tracking-wider">FP</span>
-      <span class="leading-tight">
-        <span class="block text-sm sm:text-base font-extrabold text-slate-900 tracking-tight">FORTUNA PLAM</span>
-        <span id="header-subtitle" class="hidden sm:block text-[11px] text-slate-500">Управление ЖК • Газипаша</span>
-      </span>
+  <!-- ==================== TOP HEADER ==================== -->
+  <header id="app-header">
+    <!-- Brand -->
+    <button type="button" onclick="fpGoTo(0)" class="flex items-center gap-2 min-w-0 shrink text-left group">
+      <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-navy-900 text-white flex items-center justify-center shrink-0 shadow-sm group-hover:bg-navy-800 transition-colors">
+        <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M5 21V7l7-4 7 4v14M9 9h1m4 0h1M9 13h1m4 0h1M9 17h1m4 0h1" />
+        </svg>
+      </div>
+      <div class="leading-tight min-w-0">
+        <div class="font-display font-extrabold text-xs sm:text-base tracking-tight text-navy-900 truncate">FORTUNA PLAM</div>
+        <div id="txt-brand-sub" class="text-[10px] font-semibold text-slate-500 hidden xl:block">Управление ЖК • Газипаша</div>
+      </div>
     </button>
 
-    <!-- Горизонтальное меню (планшеты и ПК) -->
-    <nav class="hidden md:flex items-center gap-1 overflow-x-auto">
-      <button type="button" id="nav-desk-0" onclick="fpGoTo(0)">Главная</button>
-      <button type="button" id="nav-desk-1" onclick="fpGoTo(1)">Документы</button>
-      <button type="button" id="nav-desk-2" onclick="fpGoTo(2)">Финансы</button>
-      <button type="button" id="nav-desk-3" onclick="fpGoTo(3)">Решения правления</button>
-      <button type="button" id="nav-desk-4" onclick="fpGoTo(4)">Галерея</button>
-      <button type="button" id="nav-desk-5" onclick="fpGoTo(5)">Рядом / Карта</button>
-      <button type="button" id="nav-desk-6" onclick="fpGoTo(6)">Контакты</button>
+    <!-- Single-Row Menu (>= 768px) -->
+    <nav id="header-nav" aria-label="Primary navigation">
+      <button type="button" onclick="fpGoTo(0)" data-nav="0" class="nav-pill shrink-0 whitespace-nowrap px-2.5 lg:px-3 py-1.5 rounded-xl text-xs lg:text-sm font-bold transition-all bg-navy-900 text-white shadow-sm">Главная</button>
+      <button type="button" onclick="fpGoTo(1)" data-nav="1" class="nav-pill shrink-0 whitespace-nowrap px-2.5 lg:px-3 py-1.5 rounded-xl text-xs lg:text-sm font-bold transition-all text-slate-700 hover:bg-slate-100">Документы</button>
+      <button type="button" onclick="fpGoTo(2)" data-nav="2" class="nav-pill shrink-0 whitespace-nowrap px-2.5 lg:px-3 py-1.5 rounded-xl text-xs lg:text-sm font-bold transition-all text-slate-700 hover:bg-slate-100">Финансы</button>
+      <button type="button" onclick="fpGoTo(3)" data-nav="3" class="nav-pill shrink-0 whitespace-nowrap px-2.5 lg:px-3 py-1.5 rounded-xl text-xs lg:text-sm font-bold transition-all text-slate-700 hover:bg-slate-100">Решения правления</button>
+      <button type="button" onclick="fpGoTo(4)" data-nav="4" class="nav-pill shrink-0 whitespace-nowrap px-2.5 lg:px-3 py-1.5 rounded-xl text-xs lg:text-sm font-bold transition-all text-slate-700 hover:bg-slate-100">Галерея</button>
+      <button type="button" onclick="fpGoTo(5)" data-nav="5" class="nav-pill shrink-0 whitespace-nowrap px-2.5 lg:px-3 py-1.5 rounded-xl text-xs lg:text-sm font-bold transition-all text-slate-700 hover:bg-slate-100">Рядом / Карта</button>
+      <button type="button" onclick="fpGoTo(6)" data-nav="6" class="nav-pill shrink-0 whitespace-nowrap px-2.5 lg:px-3 py-1.5 rounded-xl text-xs lg:text-sm font-bold transition-all text-slate-700 hover:bg-slate-100">Контакты</button>
     </nav>
 
-    <!-- Языки, Кабинет и кнопка мобильного меню -->
-    <div class="flex items-center gap-1.5 shrink-0">
-      <div class="flex items-center bg-slate-100 p-0.5 rounded-full border border-slate-200">
-        <button type="button" id="lang-ru" onclick="fpSetLang('ru')" class="px-2 py-1 rounded-full text-[11px] font-bold bg-slate-900 text-white">RU</button>
-        <button type="button" id="lang-tr" onclick="fpSetLang('tr')" class="px-2 py-1 rounded-full text-[11px] font-semibold text-slate-600">TR</button>
-        <button type="button" id="lang-en" onclick="fpSetLang('en')" class="px-2 py-1 rounded-full text-[11px] font-semibold text-slate-600">EN</button>
+    <!-- Right Controls: Language Switcher, Resident Profile Button & Mobile Drawer Toggle -->
+    <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+      <div class="inline-flex items-center bg-slate-100 p-0.5 rounded-lg sm:rounded-xl border border-slate-200" role="group" aria-label="Language switcher">
+        <button type="button" onclick="fpSetLang('ru')" id="btn-lang-ru" class="px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-md sm:rounded-lg text-[10px] sm:text-[11px] font-extrabold transition-all bg-navy-900 text-white shadow-sm">RU</button>
+        <button type="button" onclick="fpSetLang('tr')" id="btn-lang-tr" class="px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-md sm:rounded-lg text-[10px] sm:text-[11px] font-extrabold transition-all text-slate-600 hover:text-slate-900">TR</button>
+        <button type="button" onclick="fpSetLang('en')" id="btn-lang-en" class="px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-md sm:rounded-lg text-[10px] sm:text-[11px] font-extrabold transition-all text-slate-600 hover:text-slate-900">EN</button>
       </div>
 
-      <button type="button" onclick="fpToggleAuth()" class="px-2.5 py-1.5 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold flex items-center gap-1.5 shrink-0">
-        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-        <span id="header-cab-short" class="sm:hidden">Кабинет</span>
-        <span id="header-cab-full" class="hidden sm:inline">Кабинет жильца</span>
+      <button type="button" onclick="fpOpenAuthModal()" class="inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 lg:px-3.5 py-1.5 sm:py-2 rounded-lg sm:rounded-xl bg-tealbrand-700 hover:bg-tealbrand-800 text-white text-[11px] sm:text-xs font-bold shadow-sm transition-colors whitespace-nowrap">
+        <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+        </svg>
+        <span id="header-cabinet-label">Кабинет жильца</span>
       </button>
 
-      <button type="button" onclick="fpToggleMobileMenu()" aria-label="Меню" class="md:hidden w-9 h-9 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-center text-slate-800 shrink-0">
-        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      <button type="button" onclick="fpToggleMobileMenu()" aria-label="Mobile menu" class="md:hidden inline-flex items-center justify-center w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-navy-900 border border-slate-200 transition-colors">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
       </button>
     </div>
   </header>
 
-  <!-- ВЫПАДАЮЩЕЕ МОБИЛЬНОЕ МЕНЮ РАЗДЕЛОВ -->
-  <div id="fp-mobile-menu" class="hidden fixed top-[60px] left-0 right-0 z-50 bg-white border-b border-slate-200 shadow-lg p-3 md:hidden">
+  <!-- ==================== MOBILE MENU DRAWER (< 768px) ==================== -->
+  <div id="mobile-menu-backdrop" onclick="fpCloseMobileMenu()" class="fixed inset-0 top-[64px] z-30 bg-slate-900/40 hidden md:hidden"></div>
+  <nav id="mobile-menu-drawer" aria-label="Mobile sections" class="fixed top-[64px] left-0 right-0 z-30 bg-white border-b border-slate-200 shadow-xl px-3 py-3 hidden md:hidden">
     <div class="grid grid-cols-2 gap-2">
-      <button type="button" id="nav-mob-0" onclick="fpGoTo(0)">Главная</button>
-      <button type="button" id="nav-mob-1" onclick="fpGoTo(1)">Документы</button>
-      <button type="button" id="nav-mob-2" onclick="fpGoTo(2)">Финансы</button>
-      <button type="button" id="nav-mob-3" onclick="fpGoTo(3)">Решения правления</button>
-      <button type="button" id="nav-mob-4" onclick="fpGoTo(4)">Галерея</button>
-      <button type="button" id="nav-mob-5" onclick="fpGoTo(5)">Рядом / Карта</button>
-      <button type="button" id="nav-mob-6" onclick="fpGoTo(6)" class="col-span-2">Контакты</button>
+      <button type="button" onclick="fpSelectMobileSlide(0)" data-nav="0" class="nav-pill text-left px-3 py-2.5 rounded-xl text-xs font-bold transition-all bg-navy-900 text-white">Главная</button>
+      <button type="button" onclick="fpSelectMobileSlide(1)" data-nav="1" class="nav-pill text-left px-3 py-2.5 rounded-xl text-xs font-bold transition-all text-slate-700 bg-slate-50 hover:bg-slate-100">Документы</button>
+      <button type="button" onclick="fpSelectMobileSlide(2)" data-nav="2" class="nav-pill text-left px-3 py-2.5 rounded-xl text-xs font-bold transition-all text-slate-700 bg-slate-50 hover:bg-slate-100">Финансы</button>
+      <button type="button" onclick="fpSelectMobileSlide(3)" data-nav="3" class="nav-pill text-left px-3 py-2.5 rounded-xl text-xs font-bold transition-all text-slate-700 bg-slate-50 hover:bg-slate-100">Решения правления</button>
+      <button type="button" onclick="fpSelectMobileSlide(4)" data-nav="4" class="nav-pill text-left px-3 py-2.5 rounded-xl text-xs font-bold transition-all text-slate-700 bg-slate-50 hover:bg-slate-100">Галерея</button>
+      <button type="button" onclick="fpSelectMobileSlide(5)" data-nav="5" class="nav-pill text-left px-3 py-2.5 rounded-xl text-xs font-bold transition-all text-slate-700 bg-slate-50 hover:bg-slate-100">Рядом / Карта</button>
+      <button type="button" onclick="fpSelectMobileSlide(6)" data-nav="6" class="nav-pill col-span-2 text-left px-3 py-2.5 rounded-xl text-xs font-bold transition-all text-slate-700 bg-slate-50 hover:bg-slate-100">Контакты</button>
     </div>
-  </div>
+  </nav>
 
-  <!-- ОСНОВНОЙ СЛАЙДЕР (7 ПОЛНОЭКРАННЫХ РАЗДЕЛОВ + СВАЙПЫ) -->
-  <main id="fp-viewport" ontouchstart="fpTouchStart(event)" ontouchend="fpTouchEnd(event)">
-    <div id="fp-track">
+  <!-- ==================== 7-SECTION FULL-VIEWPORT SLIDER ==================== -->
+  <main id="viewport">
+    <div id="slider-track">
 
-      <!-- СЛАЙД 1: ГЛАВНАЯ (HERO + ВАЖНОЕ ОБЪЯВЛЕНИЕ) -->
-      <section class="fp-slide">
-        <div class="max-w-6xl w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch my-auto">
-          <div class="lg:col-span-7 bg-white rounded-3xl border border-slate-200 p-5 sm:p-7 shadow-sm flex flex-col justify-between">
-            <div>
-              <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-100 border border-slate-200 text-xs font-medium text-slate-700 mb-4">
-                <svg class="w-4 h-4 text-emerald-700 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-                <span id="txt-address">махалле Пазарджи, улица Хаджи Муса, No: 64-66, район Газипаша, Анталья</span>
+      <!-- SLIDE 1: HERO & IMPORTANT ANNOUNCEMENT -->
+      <section class="slide bg-slate-50" aria-label="Home">
+        <div class="max-w-7xl w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+          <!-- Left: Hero Information + Building Photo Banner -->
+          <div class="lg:col-span-7 bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm flex flex-col justify-between space-y-4">
+            <div class="space-y-3">
+              <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-100 border border-slate-200 text-xs font-bold text-navy-900">
+                <svg class="w-4 h-4 text-tealbrand-700 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+                <span id="txt-hero-address">махалле Пазарджи, улица Хаджи Муса, No: 64-66, район Газипаша, Анталья</span>
               </div>
 
-              <h1 id="txt-hero-title" class="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight">FORTUNA PLAM</h1>
-              <p id="txt-hero-lead" class="text-lg sm:text-2xl font-bold text-slate-700 mt-1">Управление и отчетность жилого комплекса</p>
-              <p id="txt-hero-desc" class="text-sm sm:text-base text-slate-600 mt-3 leading-relaxed">
+              <h1 class="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold text-navy-900 tracking-tight leading-tight">
+                FORTUNA PLAM
+                <span id="txt-hero-subtitle" class="block text-lg sm:text-2xl font-bold text-slate-700 mt-1">
+                  Управление и отчетность жилого комплекса
+                </span>
+              </h1>
+
+              <p id="txt-hero-desc" class="text-xs sm:text-sm lg:text-base text-slate-600 leading-relaxed">
                 Официальный портал собственников: устав товарищества, годовая смета расходов на 2026 год, акты ревизионной комиссии, решения правления и актуальная информация нашего дома.
               </p>
             </div>
 
-            <div class="flex flex-wrap gap-2.5 mt-6">
-              <button type="button" onclick="fpOpenDoc('budget2026')" class="px-5 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold flex items-center gap-2 transition">
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-                <span id="txt-btn-budget">Смета 2026</span>
+            <!-- Building Photo Preview Strip -->
+            <div class="relative rounded-2xl overflow-hidden border border-slate-200 h-36 sm:h-44 bg-slate-200">
+              <img
+                src="https://i.ibb.co/wNqgsRcJ/IMG-6254.jpg"
+                alt="FORTUNA PLAM Building"
+                data-photo-idx="0"
+                onclick="fpOpenLightbox(0)"
+                class="w-full h-full object-cover cursor-pointer hover:scale-[1.02] transition-transform duration-300"
+              />
+              <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/80 via-slate-900/30 to-transparent px-3.5 py-2 flex items-center justify-between text-white">
+                <span id="txt-hero-photo-caption" class="text-xs font-bold">Дом (ЖК FORTUNA PLAM) • Газипаша</span>
+                <button type="button" onclick="fpGoTo(4)" id="txt-hero-gallery-link" class="text-xs font-bold text-teal-300 hover:underline">
+                  Все фото (9) →
+                </button>
+              </div>
+            </div>
+
+            <!-- Quick Buttons -->
+            <div class="flex flex-wrap items-center gap-2.5 pt-1">
+              <button type="button" onclick="fpOpenDoc('budget2026')" class="inline-flex items-center gap-2 px-4 sm:px-5 py-3 rounded-2xl bg-navy-900 hover:bg-navy-800 text-white font-extrabold text-xs sm:text-sm shadow-sm transition-colors">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+                <span id="txt-btn-budget-2026">Смета 2026</span>
               </button>
-              <button type="button" onclick="fpOpenDoc('audit2026')" class="px-5 py-3 rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold flex items-center gap-2 transition">
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-                <span id="txt-btn-audit">Отчет ревизоров</span>
+
+              <button type="button" onclick="fpOpenDoc('auditReport')" class="inline-flex items-center gap-2 px-4 sm:px-5 py-3 rounded-2xl bg-tealbrand-700 hover:bg-tealbrand-800 text-white font-extrabold text-xs sm:text-sm shadow-sm transition-colors">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span id="txt-btn-audit-report">Отчет ревизоров</span>
               </button>
-              <button type="button" onclick="fpGoTo(1)" class="px-5 py-3 rounded-2xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-sm font-bold transition">
-                <span id="txt-btn-alldocs">Все документы</span> →
+
+              <button type="button" onclick="fpGoTo(1)" class="inline-flex items-center gap-1.5 px-4 py-3 rounded-2xl bg-white hover:bg-slate-50 text-navy-900 border border-slate-300 font-bold text-xs sm:text-sm transition-colors">
+                <span id="txt-btn-all-docs">Все документы</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                </svg>
               </button>
             </div>
           </div>
 
-          <div class="lg:col-span-5 bg-white rounded-3xl border-2 border-amber-300 p-5 sm:p-6 shadow-sm flex flex-col justify-between">
-            <div>
-              <div class="flex items-center justify-between gap-2 mb-3">
-                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-extrabold tracking-wide">
-                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-                  <span id="txt-notice-badge">ВАЖНОЕ ОБЪЯВЛЕНИЕ</span>
+          <!-- Right: Important Announcement Card -->
+          <div class="lg:col-span-5 bg-white rounded-3xl p-5 sm:p-6 border-2 border-amber-300 shadow-sm flex flex-col justify-between space-y-4">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-amber-100 text-amber-900 font-extrabold text-xs uppercase tracking-wider">
+                  <svg class="w-4 h-4 text-amber-700 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z" />
+                  </svg>
+                  <span id="txt-announce-badge">Важное объявление</span>
                 </span>
-                <span class="text-xs font-semibold text-slate-400">№ 2026/12</span>
+                <span class="text-xs font-bold text-slate-400">№ 2026/12</span>
               </div>
 
-              <h2 id="txt-notice-title" class="text-xl font-extrabold text-slate-900 leading-snug">
+              <h2 id="txt-announce-title" class="font-display text-lg sm:text-2xl font-extrabold text-navy-900 leading-snug">
                 Общее ежегодное собрание собственников ЖК FORTUNA PLAM
               </h2>
 
-              <div class="mt-4 p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 text-xs sm:text-sm">
+              <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 text-xs sm:text-sm">
                 <div class="flex items-start gap-2">
-                  <svg class="w-4 h-4 text-slate-700 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-                  <div><strong id="txt-notice-date-l">Дата и время:</strong> <span id="txt-notice-date-v">15 декабря 2026 г. в 18:00</span></div>
+                  <svg class="w-4 h-4 text-navy-800 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                  </svg>
+                  <div>
+                    <strong id="txt-announce-date-l" class="text-navy-800">Дата и время:</strong>
+                    <span id="txt-announce-date-v" class="font-bold text-slate-900 ml-1">15 декабря 2026 г. в 18:00</span>
+                  </div>
                 </div>
                 <div class="flex items-start gap-2">
-                  <svg class="w-4 h-4 text-slate-700 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-                  <div><strong id="txt-notice-place-l">Место проведения:</strong> <span id="txt-notice-place-v">Беседка на территории комплекса (ул. Хаджи Муса, 64-66)</span></div>
+                  <svg class="w-4 h-4 text-navy-800 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                  </svg>
+                  <div>
+                    <strong id="txt-announce-place-l" class="text-navy-800">Место проведения:</strong>
+                    <span id="txt-announce-place-v" class="font-semibold text-slate-800 ml-1">Беседка на территории комплекса (ул. Хаджи Муса, 64-66)</span>
+                  </div>
                 </div>
+              </div>
+
+              <p id="txt-announce-agenda" class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                Повестка дня: утверждение сметы расходов и размера айдата на 2026–2027 гг., заслушивание отчета ревизионной комиссии, модернизация видеонаблюдения и обслуживание бассейна.
+              </p>
+            </div>
+
+            <button type="button" onclick="fpOpenDoc('meetingNotice')" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs sm:text-sm transition-colors">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+              <span id="txt-btn-read-notice">Читать уведомление и повестку</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 2: DOCUMENTATION & REPORTING -->
+      <section class="slide bg-slate-50" aria-label="Documents">
+        <div class="max-w-7xl w-full mx-auto space-y-4">
+          <div class="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <span id="txt-docs-tag" class="text-xs font-extrabold uppercase tracking-wider text-tealbrand-700">Официальный реестр документов</span>
+              <h2 id="txt-docs-title" class="font-display text-2xl sm:text-3xl font-extrabold text-navy-900">Документация и отчетность</h2>
+            </div>
+            <div id="docs-tabs-container" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <div id="docs-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+      </section>
+
+      <!-- SLIDE 3: FINANCES (2026 BUDGET & AUDIT REPORT) -->
+      <section class="slide bg-white" aria-label="Finances">
+        <div class="max-w-7xl w-full mx-auto space-y-4">
+          <div class="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <span id="txt-fin-tag" class="text-xs font-extrabold uppercase tracking-wider text-tealbrand-700">Раздел 2 • Финансовая прозрачность</span>
+              <h2 id="txt-fin-title" class="font-display text-2xl sm:text-3xl font-extrabold text-navy-900">Финансы: Смета на 2026 год и Отчет ревизоров</h2>
+            </div>
+            <div id="txt-fin-rate-badge" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-teal-50 border border-teal-200 text-tealbrand-800 font-bold text-xs sm:text-sm">
+              Утвержденный айдат 2026: 1 850 ₺ / мес (≈ €50)
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+              <div id="txt-kpi-budget-l" class="text-xs font-bold text-slate-500">Годовой бюджет 2026</div>
+              <div class="text-xl font-extrabold text-navy-900 mt-0.5">1 065 000 ₺</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+              <div id="txt-kpi-reserve-l" class="text-xs font-bold text-slate-500">Резервный фонд ЖК</div>
+              <div class="text-xl font-extrabold text-tealbrand-800 mt-0.5">184 500 ₺</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+              <div id="txt-kpi-collection-l" class="text-xs font-bold text-slate-500">Собираемость айдата</div>
+              <div class="text-xl font-extrabold text-navy-900 mt-0.5">96.4%</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-7 bg-slate-50 rounded-3xl p-5 sm:p-6 border border-slate-200 space-y-3.5">
+              <h3 id="txt-fin-budget-card-title" class="font-display text-lg sm:text-xl font-extrabold text-navy-900">Смета расходов на 2026 год по статьям</h3>
+
+              <div class="space-y-3 text-xs sm:text-sm">
+                <div>
+                  <div class="flex justify-between font-bold text-slate-800 mb-1">
+                    <span id="txt-fin-item-1">Персонал (капыджи), уборка подъездов и территории</span>
+                    <span>395 000 ₺ (37%)</span>
+                  </div>
+                  <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden"><div class="h-full bg-navy-900 rounded-full" style="width: 37%"></div></div>
+                </div>
+                <div>
+                  <div class="flex justify-between font-bold text-slate-800 mb-1">
+                    <span id="txt-fin-item-2">Обслуживание бассейна, сауны и спортзала</span>
+                    <span>340 000 ₺ (32%)</span>
+                  </div>
+                  <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden"><div class="h-full bg-tealbrand-700 rounded-full" style="width: 32%"></div></div>
+                </div>
+                <div>
+                  <div class="flex justify-between font-bold text-slate-800 mb-1">
+                    <span id="txt-fin-item-3">Электроэнергия общих зон (CK Akdeniz) и вода</span>
+                    <span>190 000 ₺ (18%)</span>
+                  </div>
+                  <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden"><div class="h-full bg-amber-500 rounded-full" style="width: 18%"></div></div>
+                </div>
+                <div>
+                  <div class="flex justify-between font-bold text-slate-800 mb-1">
+                    <span id="txt-fin-item-4">Техническое обслуживание лифта, вывоз ТКО и резерв</span>
+                    <span>140 000 ₺ (13%)</span>
+                  </div>
+                  <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden"><div class="h-full bg-slate-600 rounded-full" style="width: 13%"></div></div>
+                </div>
+              </div>
+
+              <div class="pt-1 flex flex-wrap gap-2.5">
+                <button type="button" onclick="fpOpenDoc('budget2026')" class="px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-xs sm:text-sm">
+                  <span id="txt-btn-view-budget">Открыть полную смету 2026</span>
+                </button>
+                <button type="button" onclick="fpDownloadDoc('budget2026')" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-navy-900 border border-navy-900 font-bold text-xs sm:text-sm">
+                  <span id="txt-btn-dl-budget">Скачать файл</span>
+                </button>
               </div>
             </div>
 
-            <p id="txt-notice-agenda" class="text-xs sm:text-sm text-slate-600 mt-4 leading-relaxed">
-              Повестка: утверждение сметы на 2026–2027 гг., отчет ревизионной комиссии, модернизация видеонаблюдения и благоустройство.
-            </p>
-          </div>
-        </div>
-      </section>
+            <div class="lg:col-span-5 bg-teal-50/70 rounded-3xl p-5 sm:p-6 border-2 border-teal-200 flex flex-col justify-between space-y-4">
+              <div class="space-y-2.5">
+                <span id="txt-audit-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-tealbrand-700 text-white text-xs font-extrabold">
+                  Проверено ревизионной комиссией
+                </span>
+                <h3 id="txt-audit-title" class="font-display text-lg sm:text-xl font-extrabold text-navy-900">Отчет ревизионной комиссии (Denetim Kurulu Raporu)</h3>
+                <p id="txt-audit-desc" class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                  Ревизионной комиссией проведена полная сверка банковских выписок Ziraat Bankası, первичных счетов-фактур (e-Fatura) и договоров подрядчиков. Нецелевых расходов не выявлено.
+                </p>
+              </div>
 
-      <!-- СЛАЙД 2: ДОКУМЕНТАЦИЯ И ОТЧЕТНОСТЬ -->
-      <section class="fp-slide">
-        <div class="max-w-6xl w-full mx-auto">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <h2 id="txt-docs-heading" class="text-xl sm:text-2xl font-extrabold text-slate-900">Документация и отчетность</h2>
-            <div id="docs-tabs" class="flex flex-wrap gap-1.5"></div>
-          </div>
-          <div id="docs-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
-        </div>
-      </section>
-
-      <!-- СЛАЙД 3: ФИНАНСЫ -->
-      <section class="fp-slide">
-        <div class="max-w-5xl w-full mx-auto">
-          <h2 id="txt-fin-heading" class="text-xl sm:text-2xl font-extrabold text-slate-900">Финансовая отчетность и сметы</h2>
-          <p id="txt-fin-sub" class="text-xs sm:text-sm text-slate-600 mb-4">Прозрачный учет поступлений айдата и расходов на содержание комплекса</p>
-
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 mb-4">
-            <div class="bg-white rounded-2xl border border-slate-200 p-4">
-              <div class="text-xs text-slate-500 font-semibold">Годовой бюджет 2026</div>
-              <div class="text-2xl font-extrabold text-slate-900 mt-1">1 440 000 ₺</div>
-              <div class="text-xs text-emerald-700 font-medium mt-1">Утверждено общим собранием</div>
-            </div>
-            <div class="bg-white rounded-2xl border border-slate-200 p-4">
-              <div class="text-xs text-slate-500 font-semibold">Ежемесячный айдат</div>
-              <div class="text-2xl font-extrabold text-slate-900 mt-1">2 500 ₺ / мес.</div>
-              <div class="text-xs text-slate-600 mt-1">Оплата до 10-го числа месяца</div>
-            </div>
-            <div class="bg-white rounded-2xl border border-slate-200 p-4">
-              <div class="text-xs text-slate-500 font-semibold">Резервный фонд дома</div>
-              <div class="text-2xl font-extrabold text-emerald-700 mt-1">318 500 ₺</div>
-              <div class="text-xs text-slate-600 mt-1">Подтверждено ревизионной комиссией</div>
-            </div>
-          </div>
-
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5">
-            <h3 class="text-base font-bold text-slate-900 mb-3">Основные статьи расходов сметы 2026 года</h3>
-            <div class="space-y-2.5 text-xs sm:text-sm">
-              <div class="flex justify-between py-1.5 border-b border-slate-100"><span>Персонал комплекса (капыджи, охрана, уборка)</span><strong>540 000 ₺ (37.5%)</strong></div>
-              <div class="flex justify-between py-1.5 border-b border-slate-100"><span>Электроэнергия и водоснабжение общих зон</span><strong>310 000 ₺ (21.5%)</strong></div>
-              <div class="flex justify-between py-1.5 border-b border-slate-100"><span>Обслуживание бассейна, сауны и химреагенты</span><strong>240 000 ₺ (16.7%)</strong></div>
-              <div class="flex justify-between py-1.5 border-b border-slate-100"><span>Техническое обслуживание лифта и генератора</span><strong>190 000 ₺ (13.2%)</strong></div>
-              <div class="flex justify-between py-1.5"><span>Текущий ремонт и резерв на благоустройство</span><strong>160 000 ₺ (11.1%)</strong></div>
-            </div>
-            <div class="mt-4 flex flex-wrap gap-2">
-              <button type="button" onclick="fpDownloadDoc('budget2026')" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold">Скачать Смету 2026</button>
-              <button type="button" onclick="fpDownloadDoc('audit2026')" class="px-4 py-2 rounded-xl bg-emerald-700 text-white text-xs font-semibold">Скачать Отчет ревизоров</button>
+              <div class="flex flex-wrap gap-2.5 pt-1">
+                <button type="button" onclick="fpOpenDoc('auditReport')" class="px-4 py-2.5 rounded-xl bg-tealbrand-700 hover:bg-tealbrand-800 text-white font-bold text-xs sm:text-sm">
+                  <span id="txt-btn-view-audit">Читать отчет ревизоров</span>
+                </button>
+                <button type="button" onclick="fpDownloadDoc('auditReport')" class="px-4 py-2.5 rounded-xl bg-white hover:bg-teal-50 text-tealbrand-800 border border-tealbrand-700 font-bold text-xs sm:text-sm">
+                  <span id="txt-btn-dl-audit">Скачать файл</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- СЛАЙД 4: РЕШЕНИЯ ПРАВЛЕНИЯ -->
-      <section class="fp-slide">
-        <div class="max-w-5xl w-full mx-auto">
-          <h2 id="txt-board-heading" class="text-xl sm:text-2xl font-extrabold text-slate-900">Решения правления и приказы</h2>
-          <p id="txt-board-sub" class="text-xs sm:text-sm text-slate-600 mb-4">Действующие протоколы правления и распоряжения председателя</p>
-
-          <div class="space-y-3">
-            <div class="bg-white rounded-2xl border border-slate-200 p-4">
-              <div class="flex justify-between text-xs text-slate-500 mb-1"><span>Протокол правления № 14</span><span>25.11.2026</span></div>
-              <h3 class="text-base font-bold text-slate-900">Режим работы сауны, комнаты отдыха и фитнес-зала</h3>
-              <p class="text-xs sm:text-sm text-slate-600 mt-1">Сауна работает ежедневно с 16:00 до 21:00. Спортзал открыт для жильцов с 08:00 до 22:00 при наличии сменной обуви.</p>
-            </div>
-            <div class="bg-white rounded-2xl border border-slate-200 p-4">
-              <div class="flex justify-between text-xs text-slate-500 mb-1"><span>Приказ председателя № 09</span><span>10.11.2026</span></div>
-              <h3 class="text-base font-bold text-slate-900">Правила использования автомобильной и велосипедной парковок</h3>
-              <p class="text-xs sm:text-sm text-slate-600 mt-1">Велосипеды и электросамокаты размещаются строго на крытой велопарковке. Автомобили собственников паркуются согласно разметке без блокировки пожарного проезда.</p>
-            </div>
-            <div class="bg-white rounded-2xl border border-slate-200 p-4">
-              <div class="flex justify-between text-xs text-slate-500 mb-1"><span>Протокол правления № 12</span><span>02.10.2026</span></div>
-              <h3 class="text-base font-bold text-slate-900">Соблюдение тишины и порядок проведения ремонтных работ</h3>
-              <p class="text-xs sm:text-sm text-slate-600 mt-1">Шумные ремонтные работы в квартирах разрешены в будние дни с 10:00 до 17:00. В выходные и праздничные дни проведение шумных работ запрещено.</p>
-            </div>
+      <!-- SLIDE 4: BOARD DECISIONS & ORDERS -->
+      <section class="slide bg-slate-50" aria-label="Board Decisions">
+        <div class="max-w-7xl w-full mx-auto space-y-4">
+          <div>
+            <span id="txt-board-tag" class="text-xs font-extrabold uppercase tracking-wider text-tealbrand-700">Раздел 3 • Управление комплексом</span>
+            <h2 id="txt-board-title" class="font-display text-2xl sm:text-3xl font-extrabold text-navy-900">Решения правления и приказы председателя</h2>
           </div>
+          <div id="board-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
         </div>
       </section>
 
-      <!-- СЛАЙД 5: ФОТОГАЛЕРЕЯ -->
-      <section class="fp-slide">
-        <div class="max-w-6xl w-full mx-auto">
-          <div class="flex flex-wrap items-baseline justify-between gap-2 mb-3">
-            <h2 id="txt-gal-heading" class="text-xl sm:text-2xl font-extrabold text-slate-900">Фотогалерея территории и инфраструктуры</h2>
-            <p id="txt-gal-sub" class="text-xs text-slate-500">Нажмите на любую фотографию для просмотра в полном размере</p>
+      <!-- SLIDE 5: PHOTO GALLERY (ALL 9 PHOTOS) -->
+      <section class="slide bg-white" aria-label="Gallery">
+        <div class="max-w-7xl w-full mx-auto space-y-3">
+          <div class="flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <span id="txt-gal-tag" class="text-xs font-extrabold uppercase tracking-wider text-tealbrand-700">Территория и инфраструктура товарищества</span>
+              <h2 id="txt-gal-title" class="font-display text-2xl sm:text-3xl font-extrabold text-navy-900">Фотогалерея FORTUNA PLAM</h2>
+            </div>
+            <p id="txt-gal-hint" class="text-xs sm:text-sm font-semibold text-slate-500">Нажмите на фотографию, чтобы открыть в полном размере</p>
           </div>
-          <div id="gallery-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+          <div id="gallery-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4"></div>
         </div>
       </section>
 
-      <!-- СЛАЙД 6: КАРТА БЛИЖАЙШИХ МЕСТ -->
-      <section class="fp-slide">
-        <div class="max-w-6xl w-full mx-auto">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <h2 id="txt-map-heading" class="text-xl sm:text-2xl font-extrabold text-slate-900">Карта ближайших мест от дома</h2>
-            <a id="map-google-link" href="#" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold inline-flex items-center gap-1.5">
-              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
-              <span id="txt-map-open">Открыть маршрут в Google Картах</span>
+      <!-- SLIDE 6: NEARBY PLACES & ROUTE MAP FROM HOME -->
+      <section class="slide bg-slate-50" aria-label="Nearby and Map">
+        <div class="max-w-7xl w-full mx-auto space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span id="txt-map-tag" class="text-xs font-extrabold uppercase tracking-wider text-tealbrand-700">махалле Пазарджи, ул. Хаджи Муса, No: 64-66, Газипаша</span>
+              <h2 id="txt-map-title" class="font-display text-2xl sm:text-3xl font-extrabold text-navy-900">Карта ближайших мест от дома</h2>
+            </div>
+
+            <a id="external-map-link" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-tealbrand-700 hover:bg-tealbrand-800 text-white font-bold text-xs sm:text-sm shadow-sm transition-colors">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+              <span id="txt-btn-google-route">Открыть маршрут в Google Картах</span>
             </a>
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-            <div id="places-list" class="lg:col-span-5 space-y-2.5"></div>
-            <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col min-h-[280px]">
-              <div class="bg-slate-900 text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
-                <span id="map-route-title" class="text-xs sm:text-sm font-bold">FORTUNA PLAM → Супермаркет</span>
-                <span id="map-route-dist" class="px-2.5 py-0.5 rounded-full bg-emerald-600 text-[11px] font-bold">~250 м • 3 мин пешком</span>
+            <div id="places-list" class="lg:col-span-5 space-y-2"></div>
+
+            <div class="lg:col-span-7 bg-white rounded-3xl overflow-hidden border-2 border-slate-200 shadow-sm flex flex-col min-h-[280px] sm:min-h-[370px]">
+              <div class="px-4 py-2.5 bg-navy-900 text-white flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+                <span id="map-banner-title" class="font-bold">FORTUNA PLAM → Продуктовый супермаркет</span>
+                <span id="map-banner-dist" class="px-2.5 py-0.5 rounded-lg bg-tealbrand-700 font-extrabold text-xs">~250 м • 3 мин пешком</span>
               </div>
-              <iframe id="map-iframe" title="Карта района Газипаша" class="w-full flex-1 min-h-[260px] border-0" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+              <iframe
+                id="gmaps-embed-frame"
+                title="Gazipaşa Map — FORTUNA PLAM"
+                class="w-full flex-1 border-0 min-h-[240px] sm:min-h-[325px]"
+                loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade"
+                src="https://maps.google.com/maps?q=Migros+Pazarc%C4%B1+Gazipa%C5%9Fa+Antalya&t=&z=15&ie=UTF8&iwloc=&output=embed">
+              </iframe>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- СЛАЙД 7: КОНТАКТЫ И РЕКВИЗИТЫ -->
-      <section class="fp-slide">
-        <div class="max-w-5xl w-full mx-auto">
-          <h2 id="txt-contacts-heading" class="text-xl sm:text-2xl font-extrabold text-slate-900 mb-3">Контакты и реквизиты товарищества</h2>
-
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3 text-sm">
-              <h3 class="text-base font-bold text-slate-900">Правление и режим работы</h3>
-              <div><span class="text-slate-500 block text-xs">Адрес комплекса:</span><strong>махалле Пазарджи, улица Хаджи Муса, No: 64-66, район Газипаша, Анталья</strong></div>
-              <div><span class="text-slate-500 block text-xs">Прием председателя правления:</span><strong>Вторник и Пятница, 10:00 – 13:00 (Офис на 1 этаже)</strong></div>
-              <div><span class="text-slate-500 block text-xs">Диспетчер / Капыджи (24/7):</span><strong>+90 (242) 572-64-66</strong></div>
-              <div><span class="text-slate-500 block text-xs">Электронная почта правления:</span><strong>yonetim@fortunaplam-gazipasa.tr</strong></div>
-              <a href="https://t.me/" target="_blank" rel="noopener noreferrer" class="mt-2 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800">
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-                Перейти в общий чат жильцов
-              </a>
+      <!-- SLIDE 7: CONTACTS, REQUISITES & RESIDENTS CHAT -->
+      <section class="slide bg-navy-900 text-slate-100" aria-label="Contacts">
+        <div class="max-w-7xl w-full mx-auto space-y-5">
+          <div class="flex flex-wrap items-end justify-between gap-3 border-b border-slate-700 pb-4">
+            <div>
+              <span id="txt-contacts-tag" class="text-xs font-extrabold uppercase tracking-wider text-teal-400">Официальная информация и связь</span>
+              <h2 id="txt-contacts-title" class="font-display text-2xl sm:text-3xl font-extrabold text-white">Контакты, реквизиты и общий чат жильцов</h2>
             </div>
 
-            <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3 text-sm">
-              <h3 class="text-base font-bold text-slate-900">Банковские реквизиты для оплаты айдата</h3>
-              <div><span class="text-slate-500 block text-xs">Получатель:</span><strong>FORTUNA PLAM SİTE YÖNETİMİ</strong></div>
-              <div><span class="text-slate-500 block text-xs">Налоговый номер (VKN):</span><strong>388 149 0264 (Gazipaşa V.D.)</strong></div>
-              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                <span class="text-slate-500 block text-xs">Счет в турецких лирах (TRY • Ziraat Bankası):</span>
-                <strong class="font-mono text-xs sm:text-sm select-all">TR48 0001 0008 4295 1104 6050 01</strong>
+            <a href="https://t.me/+fortuna_plam_gazipasa_chat" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-tealbrand-600 hover:bg-tealbrand-700 text-white font-extrabold text-xs sm:text-sm shadow-md transition-colors">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+              </svg>
+              <span id="txt-btn-residents-chat">Общий чат жильцов (Telegram)</span>
+            </a>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <!-- Address & Chairman Hours -->
+            <div class="bg-navy-800/90 rounded-3xl p-5 sm:p-6 border border-slate-700 space-y-3">
+              <h3 id="txt-footer-addr-h" class="font-display text-base sm:text-lg font-extrabold text-white">Адрес и режим работы председателя</h3>
+              <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                <strong id="txt-footer-addr-l" class="text-white block mb-1">Адрес комплекса:</strong>
+                <span id="txt-footer-addr-v">махалле Пазарджи, улица Хаджи Муса, No: 64-66, район Газипаша, Анталья, Турция</span>
+              </p>
+              <div class="pt-2 border-t border-slate-700 text-xs sm:text-sm text-slate-300 space-y-1">
+                <div id="txt-footer-hours-l" class="font-bold text-teal-400">Часы приема председателя правления:</div>
+                <div id="txt-footer-hours-v">Вторник и Пятница: 10:00 – 13:00 (офис управления, 1 этаж)</div>
               </div>
-              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                <span class="text-slate-500 block text-xs">Счет в евро (EUR • Ziraat Bankası):</span>
-                <strong class="font-mono text-xs sm:text-sm select-all">TR21 0001 0008 4295 1104 6050 02</strong>
-              </div>
-              <p class="text-xs text-slate-500">В назначении платежа обязательно указывайте номер квартиры (например: <em>Daire 24 Aidat</em>).</p>
             </div>
+
+            <!-- Bank Requisites -->
+            <div class="bg-navy-800/90 rounded-3xl p-5 sm:p-6 border border-slate-700 space-y-3">
+              <h3 id="txt-footer-bank-h" class="font-display text-base sm:text-lg font-extrabold text-white">Банковские реквизиты для оплаты</h3>
+              <div class="text-xs sm:text-sm text-slate-300 space-y-2">
+                <div>
+                  <span id="txt-bank-recipient-l" class="text-slate-400 block text-xs">Получатель (Site Yönetimi):</span>
+                  <span class="font-bold text-white">FORTUNA PLAM SİTE YÖNETİMİ</span>
+                </div>
+                <div>
+                  <span id="txt-bank-vkn-l" class="text-slate-400 block text-xs">Налоговый номер (VKN):</span>
+                  <span class="font-mono font-bold text-white">388 149 2074 (Gazipaşa V.D.)</span>
+                </div>
+                <div class="p-2.5 rounded-xl bg-navy-900 border border-slate-700">
+                  <div class="text-[11px] text-teal-400 font-bold">Ziraat Bankası — TRY</div>
+                  <div class="font-mono text-xs font-bold text-white select-all">TR42 0001 0004 8291 0458 2050 01</div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-navy-900 border border-slate-700">
+                  <div class="text-[11px] text-amber-400 font-bold">Ziraat Bankası — EUR</div>
+                  <div class="font-mono text-xs font-bold text-white select-all">TR18 0001 0004 8291 0458 2050 02</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Contacts -->
+            <div class="bg-navy-800/90 rounded-3xl p-5 sm:p-6 border border-slate-700 space-y-3">
+              <h3 id="txt-footer-contacts-h" class="font-display text-base sm:text-lg font-extrabold text-white">Дежурные и экстренные контакты</h3>
+              <ul class="text-xs sm:text-sm text-slate-300 space-y-2.5">
+                <li class="flex justify-between items-center border-b border-slate-700/70 pb-1.5">
+                  <span id="txt-contact-chair">Председатель правления:</span>
+                  <a href="tel:+905324106466" class="font-bold text-white hover:text-teal-300">+90 (532) 410-64-66</a>
+                </li>
+                <li class="flex justify-between items-center border-b border-slate-700/70 pb-1.5">
+                  <span id="txt-contact-kapici">Смотритель дома (Kapıcı):</span>
+                  <a href="tel:+905358921120" class="font-bold text-white hover:text-teal-300">+90 (535) 892-11-20</a>
+                </li>
+                <li class="flex justify-between items-center border-b border-slate-700/70 pb-1.5">
+                  <span>E-mail:</span>
+                  <a href="mailto:info@fortunaplam.tr" class="font-bold text-teal-400 hover:underline">info@fortunaplam.tr</a>
+                </li>
+                <li class="flex justify-between items-center">
+                  <span id="txt-contact-emergency">Единая служба спасения ТР:</span>
+                  <span class="font-extrabold text-amber-400">112</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="text-center text-xs text-slate-400 pt-1">
+            © 2026 FORTUNA PLAM Site Yönetimi • Pazarcı Mah., Hacı Musa Sk. No: 64-66, Gazipaşa / Antalya
           </div>
         </div>
       </section>
@@ -1046,72 +630,1521 @@
     </div>
   </main>
 
-  <!-- НИЖНЯЯ ПАНЕЛЬ НАВИГАЦИИ ПО ЭКРАНАМ -->
-  <footer class="fixed bottom-0 left-0 right-0 z-40 h-[50px] bg-white/95 backdrop-blur border-t border-slate-200 px-3 sm:px-6 flex items-center justify-between">
-    <button type="button" id="fp-prev-btn" onclick="fpGoTo(window.FP_STATE.slide - 1)" class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 disabled:opacity-40">
-      ← <span id="txt-back">Назад</span>
+  <!-- ==================== BOTTOM SLIDER BAR ==================== -->
+  <footer id="bottom-bar">
+    <button type="button" id="prevBtn" onclick="fpGoTo(currentSlide - 1)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 disabled:opacity-40 text-navy-900 font-bold text-xs sm:text-sm transition-colors">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+      </svg>
+      <span id="txt-btn-prev">Назад</span>
     </button>
 
     <div class="flex items-center gap-2">
-      <div class="flex items-center gap-1.5">
-        <button type="button" id="dot-0" onclick="fpGoTo(0)" aria-label="1"></button>
-        <button type="button" id="dot-1" onclick="fpGoTo(1)" aria-label="2"></button>
-        <button type="button" id="dot-2" onclick="fpGoTo(2)" aria-label="3"></button>
-        <button type="button" id="dot-3" onclick="fpGoTo(3)" aria-label="4"></button>
-        <button type="button" id="dot-4" onclick="fpGoTo(4)" aria-label="5"></button>
-        <button type="button" id="dot-5" onclick="fpGoTo(5)" aria-label="6"></button>
-        <button type="button" id="dot-6" onclick="fpGoTo(6)" aria-label="7"></button>
+      <div class="flex items-center gap-1.5" role="tablist">
+        <button type="button" onclick="fpGoTo(0)" data-dot="0" aria-label="1" class="dot-btn w-6 h-2.5 rounded-full bg-navy-900 transition-all"></button>
+        <button type="button" onclick="fpGoTo(1)" data-dot="1" aria-label="2" class="dot-btn w-2.5 h-2.5 rounded-full bg-slate-300 transition-all"></button>
+        <button type="button" onclick="fpGoTo(2)" data-dot="2" aria-label="3" class="dot-btn w-2.5 h-2.5 rounded-full bg-slate-300 transition-all"></button>
+        <button type="button" onclick="fpGoTo(3)" data-dot="3" aria-label="4" class="dot-btn w-2.5 h-2.5 rounded-full bg-slate-300 transition-all"></button>
+        <button type="button" onclick="fpGoTo(4)" data-dot="4" aria-label="5" class="dot-btn w-2.5 h-2.5 rounded-full bg-slate-300 transition-all"></button>
+        <button type="button" onclick="fpGoTo(5)" data-dot="5" aria-label="6" class="dot-btn w-2.5 h-2.5 rounded-full bg-slate-300 transition-all"></button>
+        <button type="button" onclick="fpGoTo(6)" data-dot="6" aria-label="7" class="dot-btn w-2.5 h-2.5 rounded-full bg-slate-300 transition-all"></button>
       </div>
-      <span id="fp-counter" class="text-xs font-bold text-slate-500 ml-1">1 / 7</span>
+      <span id="slide-counter" class="text-xs font-extrabold text-slate-500 ml-1">1 / 7</span>
     </div>
 
-    <button type="button" id="fp-next-btn" onclick="fpGoTo(window.FP_STATE.slide + 1)" class="px-3.5 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-semibold disabled:opacity-40">
-      <span id="txt-next">Далее</span> →
+    <button type="button" id="nextBtn" onclick="fpGoTo(currentSlide + 1)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-navy-900 hover:bg-navy-800 disabled:opacity-40 text-white font-bold text-xs sm:text-sm transition-colors">
+      <span id="txt-btn-next">Далее</span>
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+      </svg>
     </button>
   </footer>
 
-  <!-- МОДАЛЬНОЕ ОКНО ПРОСМОТРА ДОКУМЕНТА -->
-  <div id="doc-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-xl">
-      <div class="flex items-center justify-between gap-2 mb-2">
-        <span id="doc-modal-badge" class="px-2.5 py-0.5 rounded-md bg-emerald-50 text-emerald-800 text-xs font-semibold"></span>
-        <button type="button" onclick="fpCloseDoc()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-700 font-bold">✕</button>
+  <!-- ==================== DOCUMENT MODAL ==================== -->
+  <div id="docModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/70 backdrop-blur-sm p-4" role="dialog" aria-modal="true">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[88dvh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 bg-navy-900 text-white flex items-center justify-between gap-3">
+        <div>
+          <span id="docModalCategory" class="text-xs font-bold uppercase tracking-wider text-teal-300">Document</span>
+          <h3 id="docModalTitle" class="font-display text-lg sm:text-xl font-extrabold">Title</h3>
+        </div>
+        <button type="button" onclick="fpCloseDocModal()" aria-label="Close" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
       </div>
-      <h3 id="doc-modal-title" class="text-lg font-extrabold text-slate-900"></h3>
-      <div id="doc-modal-meta" class="text-xs text-slate-400 mt-1 mb-3"></div>
-      <div id="doc-modal-body" class="text-sm text-slate-700 whitespace-pre-line bg-slate-50 p-4 rounded-2xl border border-slate-200 leading-relaxed"></div>
-      <div class="mt-4 flex justify-end">
-        <button type="button" onclick="fpCloseDoc()" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">Закрыть</button>
+
+      <div id="docModalBody" class="p-6 overflow-y-auto text-xs sm:text-sm text-slate-800 space-y-2.5 leading-relaxed"></div>
+
+      <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+        <span id="docModalMeta" class="text-xs font-semibold text-slate-500">FORTUNA PLAM</span>
+        <div class="flex items-center gap-2.5">
+          <button type="button" onclick="fpCloseDocModal()" id="txt-modal-close" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs sm:text-sm">Закрыть</button>
+          <button type="button" id="docModalDownloadBtn" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-tealbrand-700 hover:bg-tealbrand-800 text-white font-extrabold text-xs sm:text-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span id="txt-modal-download">Скачать файл</span>
+          </button>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- МОДАЛЬНОЕ ОКНО ФОТОГРАФИИ -->
-  <div id="photo-modal" onclick="fpClosePhoto()" class="hidden fixed inset-0 z-50 bg-slate-950/85 flex flex-col items-center justify-center p-4">
-    <img id="photo-modal-img" src="" alt="" class="max-h-[78dvh] max-w-full rounded-2xl shadow-2xl object-contain" />
-    <div id="photo-modal-caption" class="text-white text-sm font-bold mt-3 text-center"></div>
-  </div>
-
-  <!-- МОДАЛЬНОЕ ОКНО КАБИНЕТА ЖИЛЬЦА (SUPABASE DEMO) -->
-  <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-xl">
-      <div class="flex items-center justify-between mb-3">
-        <h3 class="text-lg font-extrabold text-slate-900">Кабинет жильца FORTUNA PLAM</h3>
-        <button type="button" onclick="fpToggleAuth()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-700 font-bold">✕</button>
+  <!-- ==================== GALLERY LIGHTBOX MODAL ==================== -->
+  <div id="lightboxModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/90 backdrop-blur-sm p-4" role="dialog" aria-modal="true">
+    <div class="max-w-4xl w-full flex flex-col items-center space-y-3">
+      <div class="w-full flex items-center justify-between text-white">
+        <h3 id="lightboxTitle" class="font-display text-base sm:text-xl font-extrabold">Photo</h3>
+        <button type="button" onclick="fpCloseLightbox()" aria-label="Close" class="w-10 h-10 rounded-xl bg-white/15 hover:bg-white/25 text-white flex items-center justify-center">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
       </div>
-      <div id="auth-modal-content"></div>
+      <div class="relative w-full bg-slate-900 rounded-2xl overflow-hidden flex items-center justify-center max-h-[72dvh]">
+        <img id="lightboxImg" src="" alt="" class="max-h-[72dvh] w-auto object-contain" />
+      </div>
+      <div class="flex items-center gap-4">
+        <button type="button" onclick="fpStepLightbox(-1)" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+          <span id="txt-lb-prev">Назад</span>
+        </button>
+        <span id="lightboxCounter" class="text-sm font-bold text-slate-300">1 / 9</span>
+        <button type="button" onclick="fpStepLightbox(1)" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-sm">
+          <span id="txt-lb-next">Далее</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
+      </div>
     </div>
   </div>
 
+  <!-- ==================== ENRICHED SUPABASE RESIDENT PROFILE MODAL ==================== -->
+  <div id="authModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/75 backdrop-blur-sm p-3 sm:p-4" role="dialog" aria-modal="true">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[92dvh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-5 sm:px-6 py-4 bg-tealbrand-800 text-white flex items-center justify-between gap-3">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-teal-200">Supabase Resident Portal • FORTUNA PLAM</span>
+          <h3 id="txt-cab-modal-title" class="font-display text-lg sm:text-xl font-extrabold">Личный кабинет собственника</h3>
+        </div>
+        <button type="button" onclick="fpCloseAuthModal()" aria-label="Close" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Login View -->
+      <div id="authLoginView" class="p-5 sm:p-6 space-y-4 overflow-y-auto">
+        <p id="txt-cab-intro" class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+          Войдите в кабинет жильца для просмотра профиля квартиры, истории оплат айдата, показаний счетчиков и отправки заявок в правление ЖК FORTUNA PLAM.
+        </p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <button type="button" onclick="fpLoginDemoApt('24')" class="py-3 px-3 rounded-2xl bg-navy-900 hover:bg-navy-800 text-white font-extrabold text-xs sm:text-sm shadow-sm transition-colors">
+            <span id="txt-demo-apt-24">Демо-вход: Кв. №24</span>
+          </button>
+          <button type="button" onclick="fpLoginDemoApt('12')" class="py-3 px-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-navy-900 border border-slate-300 font-bold text-xs sm:text-sm transition-colors">
+            <span id="txt-demo-apt-12">Демо-вход: Кв. №12</span>
+          </button>
+          <button type="button" onclick="fpLoginDemoApt('48')" class="py-3 px-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-navy-900 border border-slate-300 font-bold text-xs sm:text-sm transition-colors">
+            <span id="txt-demo-apt-48">Демо-вход: Кв. №48</span>
+          </button>
+        </div>
+
+        <div class="relative flex py-1 items-center">
+          <div class="flex-grow border-t border-slate-200"></div>
+          <span id="txt-or-email" class="flex-shrink mx-3 text-xs font-bold text-slate-400 uppercase">или вход по Email (Supabase Auth)</span>
+          <div class="flex-grow border-t border-slate-200"></div>
+        </div>
+
+        <form onsubmit="fpHandleSupabaseLogin(event)" class="space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Email</label>
+              <input type="email" id="supaEmail" required value="owner24@fortunaplam.tr" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-tealbrand-700" />
+            </div>
+            <div>
+              <label id="txt-label-password" class="block text-xs font-bold text-slate-700 mb-1">Пароль</label>
+              <input type="password" id="supaPassword" required value="demo2026" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-tealbrand-700" />
+            </div>
+          </div>
+          <div id="authStatusMsg" class="hidden text-xs font-semibold p-2.5 rounded-xl bg-amber-50 text-amber-900 border border-amber-200"></div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-tealbrand-700 hover:bg-tealbrand-800 text-white font-bold text-sm transition-colors">
+            <span id="txt-btn-signin">Войти в кабинет</span>
+          </button>
+        </form>
+      </div>
+
+      <!-- Enriched Authenticated Resident Profile View -->
+      <div id="authDashboardView" class="hidden p-5 sm:p-6 space-y-4 overflow-y-auto">
+        <!-- Profile Header & Switcher -->
+        <div class="p-4 rounded-2xl bg-teal-50 border border-teal-200 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div id="prof-unit-meta" class="text-xs font-bold text-tealbrand-800">Собственник • Блок A, Этаж 3, Кв. №24 • 95 м²</div>
+            <div id="prof-owner-name" class="text-base sm:text-lg font-extrabold text-navy-900">Александр Соколов</div>
+            <div id="prof-owner-email" class="text-xs text-slate-600">owner24@fortunaplam.tr • Tapu No: 48291-A24</div>
+          </div>
+          <div class="flex flex-col items-end gap-1.5">
+            <span id="prof-paid-badge" class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-tealbrand-700 text-white text-xs font-extrabold">
+              Оплачено
+            </span>
+            <div class="flex items-center gap-1">
+              <button type="button" onclick="fpLoginDemoApt('12')" class="px-2 py-0.5 rounded text-[11px] font-bold bg-white border border-teal-300 text-navy-900">№12</button>
+              <button type="button" onclick="fpLoginDemoApt('24')" class="px-2 py-0.5 rounded text-[11px] font-bold bg-white border border-teal-300 text-navy-900">№24</button>
+              <button type="button" onclick="fpLoginDemoApt('48')" class="px-2 py-0.5 rounded text-[11px] font-bold bg-white border border-teal-300 text-navy-900">№48</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Key Metrics -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+            <div id="txt-prof-bal-l" class="text-xs font-bold text-slate-500">Баланс айдата</div>
+            <div id="prof-balance-val" class="text-lg font-extrabold text-tealbrand-700 mt-0.5">0.00 ₺</div>
+            <div id="prof-rate-val" class="text-[11px] text-slate-500 mt-0.5">Тариф: 1 850 ₺ / мес</div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+            <div id="txt-prof-water-l" class="text-xs font-bold text-slate-500">Счетчик воды (Su)</div>
+            <div id="prof-water-val" class="text-lg font-extrabold text-navy-900 mt-0.5">418.6 м³</div>
+            <div id="prof-water-date" class="text-[11px] text-slate-500 mt-0.5">Снято: 28.11.2026</div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+            <div id="txt-prof-access-l" class="text-xs font-bold text-slate-500">Доступ и домофон</div>
+            <div id="prof-access-val" class="text-lg font-extrabold text-navy-900 mt-0.5">3 карты / RFID</div>
+            <div id="prof-sauna-quota" class="text-[11px] text-slate-500 mt-0.5">Сауна и спортзал: активно</div>
+          </div>
+        </div>
+
+        <!-- Payment History Table -->
+        <div class="bg-slate-50 rounded-2xl border border-slate-200 p-3.5">
+          <div id="txt-prof-history-h" class="text-xs font-extrabold uppercase tracking-wider text-navy-900 mb-2">История оплат айдата (2026)</div>
+          <div id="prof-payments-list" class="divide-y divide-slate-200 text-xs sm:text-sm"></div>
+        </div>
+
+        <!-- New Request / Ticket Form & List -->
+        <div class="bg-slate-50 rounded-2xl border border-slate-200 p-3.5 space-y-2.5">
+          <label id="txt-prof-ticket-l" class="block text-xs font-extrabold uppercase tracking-wider text-navy-900">Заявка или обращение в правление</label>
+          <div class="flex gap-2">
+            <input type="text" id="residentRequestInput" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm focus:outline-none focus:border-tealbrand-700" />
+            <button type="button" onclick="fpSubmitResidentRequest()" id="txt-prof-send-btn" class="px-4 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-xs sm:text-sm shrink-0">Отправить</button>
+          </div>
+          <div id="prof-tickets-list" class="space-y-1.5 pt-1"></div>
+        </div>
+
+        <div class="pt-2 flex justify-between items-center border-t border-slate-200">
+          <span class="text-[11px] text-slate-400">Supabase Resident Session</span>
+          <button type="button" onclick="fpLogoutResident()" id="txt-btn-logout" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs">Выйти из кабинета</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
   <script>
-    // Инициализация интерфейса после построения DOM
-    window.fpRenderAll();
-    window.fpGoTo(0);
+    // Safe SVG fallback generator for any image load failure
+    function makeFallbackDataUri(label) {
+      const clean = String(label || 'FORTUNA PLAM').replace(/[<>&"]/g, '');
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500"><rect width="800" height="500" fill="#0F233C"/><rect x="28" y="28" width="744" height="444" rx="24" fill="none" stroke="#2DD4BF" stroke-width="2" stroke-opacity="0.45"/><text x="400" y="220" text-anchor="middle" fill="#5EEAD4" font-family="sans-serif" font-size="22" font-weight="bold">FORTUNA PLAM • GAZİPAŞA</text><text x="400" y="268" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-size="28" font-weight="bold">${clean}</text></svg>`;
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
 
-    // Поддержка клавиш влево/вправо на клавиатуре
-    document.addEventListener('keydown', function(e) {
-      if (e.key === 'ArrowRight') window.fpGoTo(window.FP_STATE.slide + 1);
-      if (e.key === 'ArrowLeft') window.fpGoTo(window.FP_STATE.slide - 1);
+    // Optional Supabase JS client initialization
+    const SUPABASE_URL = 'https://demo-fortuna-plam.supabase.co';
+    const SUPABASE_ANON_KEY = 'demo-anon-key-fortuna-plam-2026';
+    let supabaseClient = null;
+    try {
+      if (window.supabase && typeof window.supabase.createClient === 'function') {
+        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      }
+    } catch (_) {
+      supabaseClient = null;
+    }
+
+    // All 9 Infrastructure Photos
+    const galleryPhotos = [
+      {
+        url: 'https://i.ibb.co/wNqgsRcJ/IMG-6254.jpg',
+        title: { ru: 'Дом (ЖК FORTUNA PLAM)', tr: 'Bina Görünümü (FORTUNA PLAM)', en: 'Building (FORTUNA PLAM)' }
+      },
+      {
+        url: 'https://i.ibb.co/4gCM1B3h/IMG-6213.jpg',
+        title: { ru: 'Бассейн', tr: 'Yüzme Havuzu', en: 'Swimming Pool' }
+      },
+      {
+        url: 'https://i.ibb.co/xKsVc92b/IMG-6215.jpg',
+        title: { ru: 'Беседка и Детская площадка', tr: 'Kamelya ve Çocuk Oyun Alanı', en: 'Gazebo & Children’s Playground' }
+      },
+      {
+        url: 'https://i.ibb.co/tprtSmdB/IMG-6217.jpg',
+        title: { ru: 'Спортзал', tr: 'Spor Salonu (Fitness)', en: 'Fitness Gym' }
+      },
+      {
+        url: 'https://i.ibb.co/n8Njc61L/IMG-6218.jpg',
+        title: { ru: 'Сауна с комнатой отдыха', tr: 'Sauna ve Dinlenme Odası', en: 'Sauna & Relaxation Room' }
+      },
+      {
+        url: 'https://i.ibb.co/kgCNC9yS/IMG-6221.jpg',
+        title: { ru: 'Лифт', tr: 'Asansör', en: 'Elevator' }
+      },
+      {
+        url: 'https://i.ibb.co/Jwf4f4vH/IMG-6216.jpg',
+        title: { ru: 'Парковка для велосипедов', tr: 'Bisiklet Park Alanı', en: 'Bicycle Parking' }
+      },
+      {
+        url: 'https://i.ibb.co/LdXMSfcz/IMG-6212.jpg',
+        title: { ru: 'Парковка для машин', tr: 'Araç Otoparkı', en: 'Car Parking' }
+      },
+      {
+        url: 'https://i.ibb.co/FqwGs12d/IMG-6222.jpg',
+        title: { ru: 'Доска объявлений и информации', tr: 'Duyuru ve Bilgilendirme Panosu', en: 'Notice & Information Board' }
+      }
+    ];
+
+    // Attach reliable error fallback to static hero building image immediately
+    document.addEventListener('DOMContentLoaded', () => {
+      const heroImg = document.querySelector('#viewport img[data-photo-idx="0"]');
+      if (heroImg) {
+        heroImg.onerror = function() {
+          this.onerror = null;
+          this.src = makeFallbackDataUri('FORTUNA PLAM');
+        };
+      }
+    });
+
+    // Documents across 5 categories
+    const documentsData = [
+      {
+        id: 'charter',
+        category: 'charter',
+        date: '14.03.2024',
+        size: '420 КБ',
+        catLabel: { ru: '1. Устав и правовая база', tr: '1. Yönetim Planı ve Mevzuat', en: '1. Charter & Legal Base' },
+        title: {
+          ru: 'Устав жилого комплекса FORTUNA PLAM (Yönetim Planı)',
+          tr: 'FORTUNA PLAM Sitesi Yönetim Planı',
+          en: 'FORTUNA PLAM Condominium Charter (Yönetim Planı)'
+        },
+        desc: {
+          ru: 'Основной учредительный документ, определяющий права и обязанности собственников, порядок пользования бассейном, сауной, парковкой и правила проживания.',
+          tr: 'Kat maliklerinin hak ve yükümlülüklerini, havuz, sauna ve otopark kullanım kurallarını belirleyen ana yönetim planı.',
+          en: 'Foundational governance document defining owner rights, obligations, and rules for using the pool, sauna, and parking areas.'
+        },
+        body: {
+          ru: 'УСТАВ ЖИЛОГО КОМПЛЕКСА FORTUNA PLAM\nАдрес: махалле Пазарджи, улица Хаджи Муса, No: 64-66, район Газипаша, Анталья.\n\n1. Управление комплексом осуществляется Правлением (Yönetim Kurulu) и контролируется Ревизионной комиссией (Denetim Kurulu).\n2. Бассейн открыт с 08:00 до 22:00, сауна и спортзал — с 09:00 до 21:00.\n3. Велосипеды размещаются в велопарковке, автомобили — на выделенных парковочных местах.',
+          tr: 'FORTUNA PLAM SİTESİ YÖNETİM PLANI\nAdres: Pazarcı Mahallesi, Hacı Musa Sokak, No: 64-66, Gazipaşa / Antalya.\n\n1. Site yönetimi Yönetim Kurulu tarafından yürütülür ve Denetim Kurulu tarafından denetlenir.\n2. Havuz 08:00–22:00, sauna ve spor salonu 09:00–21:00 saatleri arasında açıktır.',
+          en: 'FORTUNA PLAM CONDOMINIUM CHARTER\nAddress: Pazarcı Neighborhood, Hacı Musa Street, No: 64-66, Gazipaşa, Antalya.\n\n1. Managed by the Board of Directors and audited by the Audit Commission.\n2. Pool hours: 08:00–22:00; sauna & gym: 09:00–21:00.'
+        }
+      },
+      {
+        id: 'laws',
+        category: 'charter',
+        date: '01.01.2026',
+        size: '310 КБ',
+        catLabel: { ru: '1. Устав и правовая база', tr: '1. Yönetim Planı ve Mevzuat', en: '1. Charter & Legal Base' },
+        title: {
+          ru: 'Федеральные законы и нормативные акты (Закон ТР №634 Kat Mülkiyeti Kanunu)',
+          tr: '634 Sayılı Kat Mülkiyeti Kanunu ve İlgili Yönetmelikler',
+          en: 'Condominium Law No. 634 & Regulatory Acts'
+        },
+        desc: {
+          ru: 'Выдержки из законодательства о кондоминиумах, собраниях собственников, кворуме, начислении айдата и ответственности управляющих органов.',
+          tr: 'Genel kurul toplantıları, yeter sayı, aidat ödemeleri ve yönetim sorumluluklarına dair 634 sayılı kanun maddeleri.',
+          en: 'Key statutory provisions regarding general assemblies, quorum, maintenance fees (aidat), and board accountability.'
+        },
+        body: {
+          ru: 'НОРМАТИВНО-ПРАВОВАЯ БАЗА\n• Закон ТР №634 «О собственности на квартиры» (Kat Mülkiyeti Kanunu).\n• Статья 20: Обязанность собственников участвовать в расходах на содержание общего имущества.\n• Статья 29: Ежегодное проведение очередного общего собрания.',
+          tr: 'MEVZUAT ÖZETİ\n• 634 Sayılı Kat Mülkiyeti Kanunu.\n• Madde 20: Ortak giderlere katılım yükümlülüğü.\n• Madde 29: Yıllık olağan genel kurul toplantısı.',
+          en: 'LEGAL FRAMEWORK SUMMARY\n• Condominium Law No. 634 (Kat Mülkiyeti Kanunu).\n• Article 20: Duty to contribute to common property maintenance expenses.\n• Article 29: Annual General Assembly requirement.'
+        }
+      },
+      {
+        id: 'budget2026',
+        category: 'finance',
+        date: '10.01.2026',
+        size: '540 КБ',
+        catLabel: { ru: '2. Финансы', tr: '2. Finans ve Bütçe', en: '2. Finances' },
+        title: {
+          ru: 'Смета доходов и расходов FORTUNA PLAM на 2026 год',
+          tr: 'FORTUNA PLAM 2026 Yılı İşletme Projesi ve Bütçesi',
+          en: 'FORTUNA PLAM 2026 Annual Operating Budget'
+        },
+        desc: {
+          ru: 'Детальный финансовый план на 2026 год: обслуживание бассейна, зарплата персонала, электроэнергия, лифт, уборка и расчет ежемесячного айдата.',
+          tr: '2026 yılı havuz bakımı, personel giderleri, ortak elektrik, asansör ve aylık aidat dağılımını içeren işletme projesi.',
+          en: 'Detailed 2026 financial plan covering pool maintenance, staff payroll, common electricity, elevator servicing, and monthly aidat calculation.'
+        },
+        body: {
+          ru: 'СМЕТА РАСХОДОВ НА 2026 ГОД\nАдрес: махалле Пазарджи, улица Хаджи Муса, No: 64-66, район Газипаша, Анталья.\n\n• Персонал и уборка: 395 000 ₺ / год\n• Бассейн, сауна и спортзал: 340 000 ₺ / год\n• Электроэнергия и вода общих зон: 190 000 ₺ / год\n• Лифт, вывоз ТКО и резерв: 140 000 ₺ / год\nИТОГО: 1 065 000 ₺ / год | Айдат: 1 850 ₺ / мес.',
+          tr: '2026 YILI İŞLETME BÜTÇESİ\nAdres: Pazarcı Mah., Hacı Musa Sk. No: 64-66, Gazipaşa / Antalya.\n\n• Personel ve Temizlik: 395.000 ₺\n• Havuz, Sauna ve Spor Salonu: 340.000 ₺\n• Ortak Elektrik ve Su: 190.000 ₺\n• Asansör, Atık ve Yedek Akçe: 140.000 ₺\nTOPLAM: 1.065.000 ₺ | Aylık Aidat: 1.850 ₺.',
+          en: '2026 ANNUAL BUDGET\nAddress: Pazarcı Mah., Hacı Musa St. No: 64-66, Gazipaşa / Antalya.\n\n• Staff & Cleaning: 395,000 ₺ / yr\n• Pool, Sauna & Gym: 340,000 ₺ / yr\n• Common Electricity & Water: 190,000 ₺ / yr\n• Elevator, Waste & Reserve: 140,000 ₺ / yr\nTOTAL: 1,065,000 ₺ / yr | Monthly Aidat: 1,850 ₺.'
+        }
+      },
+      {
+        id: 'auditReport',
+        category: 'finance',
+        date: '05.11.2026',
+        size: '485 КБ',
+        catLabel: { ru: '2. Финансы', tr: '2. Finans ve Bütçe', en: '2. Finances' },
+        title: {
+          ru: 'Отчет ревизионной комиссии по проверке финансовой деятельности',
+          tr: 'Denetim Kurulu Mali İnceleme Raporu',
+          en: 'Audit Commission Financial Inspection Report'
+        },
+        desc: {
+          ru: 'Акт проверки движения денежных средств по расчетным счетам, сверка квитанций подрядчиков и подтверждение остатка резервного фонда.',
+          tr: 'Banka hesap hareketleri, yüklenici faturaları ve yedek akçe bakiyesinin doğrulandığı denetim kurulu raporu.',
+          en: 'Verification report of bank account transactions, contractor invoices, and reserve fund balance.'
+        },
+        body: {
+          ru: 'ОТЧЕТ РЕВИЗИОННОЙ КОМИССИИ (05.11.2026)\n• Сверенные счета: Ziraat Bankası (TRY и EUR).\n• Собираемость айдата: 96.4%.\n• Остаток резервного фонда: 184 500 ₺.\n• Нарушений и нецелевых расходов не выявлено.',
+          tr: 'DENETİM KURULU RAPORU (05.11.2026)\n• İncelenen hesaplar: Ziraat Bankası (TRY ve EUR).\n• Aidat tahsilat oranı: %96,4.\n• Yedek akçe bakiyesi: 184.500 ₺.',
+          en: 'AUDIT COMMISSION REPORT (05.11.2026)\n• Audited accounts: Ziraat Bankası (TRY & EUR).\n• Aidat collection rate: 96.4%.\n• Reserve fund balance: 184,500 ₺.'
+        }
+      },
+      {
+        id: 'contracts',
+        category: 'contracts',
+        date: '15.02.2026',
+        size: '610 КБ',
+        catLabel: { ru: '4. Договоры', tr: '4. Sözleşmeler', en: '4. Contracts' },
+        title: {
+          ru: 'Договоры с организациями (вывоз отходов/ТКО, электричество, лифт)',
+          tr: 'Hizmet ve Abonelik Sözleşmeleri (Elektrik, Atık/Çöp, Asansör)',
+          en: 'Utility & Service Provider Contracts (Waste, Electricity, Elevator)'
+        },
+        desc: {
+          ru: 'Реестр действующих договоров: CK Akdeniz Elektrik, муниципальный вывоз ТКО Газипаша, сервисное обслуживание лифта и бассейна.',
+          tr: 'CK Akdeniz Elektrik, Gazipaşa Belediyesi atık toplama, asansör ve havuz bakım sözleşmeleri listesi.',
+          en: 'Active contracts with CK Akdeniz Elektrik, Gazipaşa Municipality waste collection, elevator maintenance, and pool care.'
+        },
+        body: {
+          ru: 'РЕЕСТР ДОГОВОРОВ ЖК FORTUNA PLAM\n1. Электроснабжение: CK Akdeniz Elektrik.\n2. Вывоз ТКО: Муниципалитет района Газипаша.\n3. Лифт: Akdeniz Asansör Ltd. (ежемесячное ТО).\n4. Бассейн: Gazipaşa Havuz Sistemleri.',
+          tr: 'AKTİF SÖZLEŞMELER\n1. Elektrik: CK Akdeniz Elektrik.\n2. Çöp/Atık: Gazipaşa Belediyesi.\n3. Asansör: Akdeniz Asansör Ltd.\n4. Havuz Bakımı: Gazipaşa Havuz Sistemleri.',
+          en: 'ACTIVE CONTRACTS\n1. Electricity: CK Akdeniz Elektrik.\n2. Waste Collection: Gazipaşa Municipality.\n3. Elevator Maintenance: Akdeniz Asansör Ltd.\n4. Pool Maintenance: Gazipaşa Havuz Sistemleri.'
+        }
+      },
+      {
+        id: 'archive',
+        category: 'archive',
+        date: '20.12.2025',
+        size: '780 КБ',
+        catLabel: { ru: '5. Архив', tr: '5. Arşiv', en: '5. Archive' },
+        title: {
+          ru: 'Архив смет и прошлых решений правления за 2024–2025 гг.',
+          tr: '2024–2025 Yılları Bütçe ve Genel Kurul Karar Arşivi',
+          en: '2024–2025 Budgets & Past Resolutions Archive'
+        },
+        desc: {
+          ru: 'Исполненные сметы прошлых периодов, архивные акты ревизий и протоколы общих собраний собственников ЖК FORTUNA PLAM.',
+          tr: 'Geçmiş dönem kesin hesap cetvelleri, denetim raporları ve genel kurul tutanakları arşivi.',
+          en: 'Historical closed budgets, past audit reports, and general assembly minutes of FORTUNA PLAM.'
+        },
+        body: {
+          ru: 'АРХИВ ЗА 2024–2025 ГГ.\n• Протокол общего собрания от 12.12.2025.\n• Отчет об исполнении сметы за 2025 год.\n• Акт благоустройства беседки и детской площадки.',
+          tr: '2024–2025 ARŞİVİ\n• 12.12.2025 Genel Kurul Tutanağı.\n• 2025 Yılı Kesin Hesap Raporu.\n• Kamelya ve oyun alanı bakım tutanağı.',
+          en: '2024–2025 ARCHIVE\n• General Assembly Minutes (12.12.2025).\n• 2025 Final Budget Execution Report.\n• Gazebo & playground maintenance record.'
+        }
+      },
+      {
+        id: 'meetingNotice',
+        category: 'decisions',
+        date: '25.11.2026',
+        size: '290 КБ',
+        catLabel: { ru: '3. Решения и Приказы', tr: '3. Yönetim Kararları', en: '3. Board Decisions' },
+        title: {
+          ru: 'Уведомление и повестка общего собрания собственников на 15.12.2026',
+          tr: '15.12.2026 Tarihli Olağan Genel Kurul Çağrısı ve Gündemi',
+          en: 'Notice & Agenda for General Assembly on Dec 15, 2026'
+        },
+        desc: {
+          ru: 'Официальное приглашение собственникам, порядок регистрации участников, доверенность на голосование и список вопросов повестки дня.',
+          tr: 'Kat maliklerine resmi toplantı çağrısı, vekaletname örneği ve gündem maddeleri.',
+          en: 'Official assembly invitation, proxy voting form instructions, and full agenda items.'
+        },
+        body: {
+          ru: 'УВЕДОМЛЕНИЕ О СОБРАНИИ СОБСТВЕННИКОВ\nДата: 15 декабря 2026 г. в 18:00.\nМесто: Беседка на территории ЖК FORTUNA PLAM (ул. Хаджи Муса, 64-66, Газипаша).\nПовестка: смета 2026–2027, отчет ревизоров, безопасность и инфраструктура.',
+          tr: 'GENEL KURUL TOPLANTI ÇAĞRISI\nTarih: 15 Aralık 2026, Saat 18:00.\nYer: FORTUNA PLAM Kamelya Alanı (Hacı Musa Sk. 64-66, Gazipaşa).',
+          en: 'GENERAL ASSEMBLY NOTICE\nDate: December 15, 2026 at 18:00.\nVenue: FORTUNA PLAM Gazebo (Hacı Musa St. 64-66, Gazipaşa).'
+        }
+      }
+    ];
+
+    // Board Decisions
+    const boardDecisionsData = [
+      {
+        num: { ru: 'Решение Правления № 14/2026', tr: 'Yönetim Kararı No: 14/2026', en: 'Board Resolution No. 14/2026' },
+        date: '18.11.2026',
+        status: { ru: 'Действует', tr: 'Yürürlükte', en: 'Active' },
+        title: {
+          ru: 'О зимнем режиме работы сауны и обслуживании бассейна',
+          tr: 'Sauna Kış Çalışma Saatleri ve Havuz Bakım Kararı',
+          en: 'Winter Sauna Schedule & Pool Maintenance'
+        },
+        summary: {
+          ru: 'Утвержден график прогрева сауны и комнаты отдыха (ср, сб, вс с 16:00 до 21:00) и еженедельная фильтрация воды.',
+          tr: 'Sauna ve dinlenme odasının Çarşamba, Cumartesi ve Pazar 16:00–21:00 saatlerinde açılması kararlaştırıldı.',
+          en: 'Approved sauna and lounge schedule (Wed, Sat, Sun 16:00–21:00) and weekly water filtration.'
+        },
+        docId: 'meetingNotice'
+      },
+      {
+        num: { ru: 'Приказ Председателя № 09/2026', tr: 'Başkanlık Talimatı No: 09/2026', en: 'Chairman Order No. 09/2026' },
+        date: '02.11.2026',
+        status: { ru: 'Выполнено', tr: 'Tamamlandı', en: 'Completed' },
+        title: {
+          ru: 'Об упорядочении парковки велосипедов и автотранспорта',
+          tr: 'Bisiklet Park Alanı ve Araç Otopark Düzeni Talimatı',
+          en: 'Order on Bicycle & Car Parking Organization'
+        },
+        summary: {
+          ru: 'Велосипеды размещаются на велопарковке, автомобили — строго на размеченных местах без перекрытия проездов.',
+          tr: 'Bisikletler bisiklet park alanına, araçlar ise çizgili otopark yerlerine park edilecektir.',
+          en: 'Bicycles use the bike rack area; cars park strictly within marked bays without blocking access lanes.'
+        },
+        docId: 'charter'
+      },
+      {
+        num: { ru: 'Решение Правления № 12/2026', tr: 'Yönetim Kararı No: 12/2026', en: 'Board Resolution No. 12/2026' },
+        date: '14.10.2026',
+        status: { ru: 'Действует', tr: 'Yürürlükte', en: 'Active' },
+        title: {
+          ru: 'Об обновлении доски объявлений и цифрового портала',
+          tr: 'Duyuru Panosu ve Dijital Site Portalı Kararı',
+          en: 'Notice Board & Digital Portal Update'
+        },
+        summary: {
+          ru: 'Все объявления и сметы размещаются на информационном стенде в холле и на портале FORTUNA PLAM.',
+          tr: 'Tüm duyurular ve bütçe raporları girişteki panoda ve FORTUNA PLAM portalında yayınlanır.',
+          en: 'All notices and budgets are posted on the lobby notice board and the FORTUNA PLAM portal.'
+        },
+        docId: 'budget2026'
+      },
+      {
+        num: { ru: 'Решение Правления № 10/2026', tr: 'Yönetim Kararı No: 10/2026', en: 'Board Resolution No. 10/2026' },
+        date: '20.09.2026',
+        status: { ru: 'Действует', tr: 'Yürürlükte', en: 'Active' },
+        title: {
+          ru: 'О плановой проверке лифта и систем безопасности',
+          tr: 'Asansör ve Güvenlik Sistemleri Periyodik Kontrolü',
+          en: 'Scheduled Elevator & Safety Inspection'
+        },
+        summary: {
+          ru: 'Проведен плановый техосмотр лифта и проверены датчики и освещение общих зон.',
+          tr: 'Asansör periyodik bakımı ve ortak alan aydınlatma/güvenlik kontrolleri tamamlandı.',
+          en: 'Scheduled elevator safety inspection and common-area lighting/safety checks completed.'
+        },
+        docId: 'contracts'
+      }
+    ];
+
+    // Nearby Places from Home (Gazipaşa)
+    const nearbyPlaces = [
+      {
+        id: 'supermarket',
+        mode: 'walking',
+        mapQuery: 'Migros+Hacı+Musa+Sokak+Pazarcı+Gazipaşa+Antalya',
+        gmapsDest: 'Migros+Gazipaşa+Antalya',
+        name: {
+          ru: 'Продуктовый супермаркет (Migros / ŞOK / A101)',
+          tr: 'Süpermarket (Migros / ŞOK / A101)',
+          en: 'Grocery Supermarket (Migros / ŞOK / A101)'
+        },
+        dist: { ru: '~250 м • 3 мин пешком', tr: '~250 m • 3 dk yürüyüş', en: '~250 m • 3 min walk' },
+        desc: {
+          ru: 'Прямой выход по ул. Хаджи Муса к продуктовым магазинам, пекарне и банкоматам.',
+          tr: 'Hacı Musa Sokak üzerinden marketlere, fırına ve ATM noktalarına doğrudan yürüyüş.',
+          en: 'Direct walk along Hacı Musa St. to grocery stores, bakery, and ATMs.'
+        }
+      },
+      {
+        id: 'pharmacy',
+        mode: 'walking',
+        mapQuery: 'Eczane+Pazarcı+Mahallesi+Gazipaşa+Antalya',
+        gmapsDest: 'Pazarcı+Eczanesi+Gazipaşa+Antalya',
+        name: {
+          ru: 'Аптека (Pazarcı Eczanesi)',
+          tr: 'Eczane (Pazarcı Eczanesi)',
+          en: 'Pharmacy (Pazarcı Eczanesi)'
+        },
+        dist: { ru: '~300 м • 4 мин пешком', tr: '~300 m • 4 dk yürüyüş', en: '~300 m • 4 min walk' },
+        desc: {
+          ru: 'Ближайшая аптека в махалле Пазарджи с русско- и англоговорящими провизорами.',
+          tr: 'Pazarcı mahallesindeki en yakın eczane.',
+          en: 'Nearest pharmacy in Pazarcı neighborhood.'
+        }
+      },
+      {
+        id: 'bazaar',
+        mode: 'walking',
+        mapQuery: 'Gazipaşa+Halk+Pazarı+Antalya',
+        gmapsDest: 'Gazipaşa+Halk+Pazarı+Antalya',
+        name: {
+          ru: 'Фермерский рынок (Gazipaşa Halk Pazarı)',
+          tr: 'Gazipaşa Halk Pazarı (Semt Pazarı)',
+          en: 'Farmers’ Market (Gazipaşa Halk Pazarı)'
+        },
+        dist: { ru: '~550 м • 7 мин пешком', tr: '~550 m • 7 dk yürüyüş', en: '~550 m • 7 min walk' },
+        desc: {
+          ru: 'Свежие фрукты, овощи, зелень, сыры и фермерские продукты по пятницам.',
+          tr: 'Cuma günleri taze meyve, sebze ve yöresel ürünler pazarı.',
+          en: 'Fresh local fruits, vegetables, and farm produce every Friday.'
+        }
+      },
+      {
+        id: 'hospital',
+        mode: 'driving',
+        mapQuery: 'Gazipaşa+Devlet+Hastanesi+Antalya',
+        gmapsDest: 'Gazipaşa+Devlet+Hastanesi+Antalya',
+        name: {
+          ru: 'Государственная больница (Gazipaşa Devlet Hastanesi)',
+          tr: 'Gazipaşa Devlet Hastanesi',
+          en: 'Gazipaşa State Hospital'
+        },
+        dist: { ru: '~1.4 км • 4 мин на авто', tr: '~1.4 km • 4 dk araçla', en: '~1.4 km • 4 min drive' },
+        desc: {
+          ru: 'Круглосуточное отделение неотложной помощи (Acil) и поликлиника.',
+          tr: '7/24 Acil Servis ve poliklinik hizmetleri.',
+          en: '24/7 Emergency Department and outpatient clinics.'
+        }
+      },
+      {
+        id: 'beach',
+        mode: 'driving',
+        mapQuery: 'Selinus+Sahili+Gazipaşa+Antalya',
+        gmapsDest: 'Selinus+Sahili+Gazipaşa+Antalya',
+        name: {
+          ru: 'Пляж Селинус и набережная (Selinus Sahili)',
+          tr: 'Selinus Sahili ve Yürüyüş Yolu',
+          en: 'Selinus Beach & Promenade'
+        },
+        dist: { ru: '~1.8 км • 5 мин на авто / вело', tr: '~1.8 km • 5 dk araç / bisiklet', en: '~1.8 km • 5 min drive / bike' },
+        desc: {
+          ru: 'Благоустроенный песчано-галечный пляж, кафе и прогулочная набережная.',
+          tr: 'Düzenli sahil şeridi, kafeler ve yürüyüş parkuru.',
+          en: 'Landscaped sandy-pebble beach, seaside cafes, and promenade.'
+        }
+      }
+    ];
+
+    // Rich Resident Profiles for Demo Apartments (12, 24, 48)
+    const residentProfiles = {
+      '24': {
+        apt: '24',
+        unitMeta: {
+          ru: 'Собственник • Блок A, Этаж 3, Кв. №24 • 95 м²',
+          tr: 'Kat Maliki • A Blok, Kat 3, Daire No: 24 • 95 m²',
+          en: 'Homeowner • Block A, Floor 3, Apt. #24 • 95 m²'
+        },
+        ownerName: 'Александр Соколов',
+        email: 'owner24@fortunaplam.tr • Tapu No: 48291-A24',
+        paid: true,
+        balance: '0.00 ₺',
+        rate: { ru: 'Тариф: 1 850 ₺ / мес', tr: 'Aidat: 1.850 ₺ / ay', en: 'Rate: 1,850 ₺ / mo' },
+        waterVal: '418.6 м³',
+        waterDate: { ru: 'Снято: 28.11.2026', tr: 'Okuma: 28.11.2026', en: 'Read: 28.11.2026' },
+        accessVal: { ru: '3 карты / RFID', tr: '3 Kart / RFID', en: '3 Cards / RFID' },
+        saunaQuota: { ru: 'Сауна и спортзал: активно', tr: 'Sauna ve spor salonu: aktif', en: 'Sauna & gym: active' },
+        payments: [
+          { period: { ru: 'Ноябрь 2026', tr: 'Kasım 2026', en: 'November 2026' }, amount: '1 850 ₺', status: { ru: 'Оплачено', tr: 'Ödendi', en: 'Paid' } },
+          { period: { ru: 'Октябрь 2026', tr: 'Ekim 2026', en: 'October 2026' }, amount: '1 850 ₺', status: { ru: 'Оплачено', tr: 'Ödendi', en: 'Paid' } },
+          { period: { ru: 'Сентябрь 2026', tr: 'Eylül 2026', en: 'September 2026' }, amount: '1 850 ₺', status: { ru: 'Оплачено', tr: 'Ödendi', en: 'Paid' } }
+        ],
+        tickets: [
+          {
+            text: { ru: 'Проверить освещение в велопарковке у входа', tr: 'Bisiklet park alanındaki aydınlatma kontrolü', en: 'Check lighting at bicycle parking entrance' },
+            status: { ru: 'Выполнено', tr: 'Tamamlandı', en: 'Completed' }
+          }
+        ]
+      },
+      '12': {
+        apt: '12',
+        unitMeta: {
+          ru: 'Собственник • Блок A, Этаж 2, Кв. №12 • 78 м²',
+          tr: 'Kat Maliki • A Blok, Kat 2, Daire No: 12 • 78 m²',
+          en: 'Homeowner • Block A, Floor 2, Apt. #12 • 78 m²'
+        },
+        ownerName: 'Elif Demirtaş',
+        email: 'elif.demirtas@fortunaplam.tr • Tapu No: 48291-A12',
+        paid: true,
+        balance: '0.00 ₺',
+        rate: { ru: 'Тариф: 1 850 ₺ / мес', tr: 'Aidat: 1.850 ₺ / ay', en: 'Rate: 1,850 ₺ / mo' },
+        waterVal: '294.2 м³',
+        waterDate: { ru: 'Снято: 28.11.2026', tr: 'Okuma: 28.11.2026', en: 'Read: 28.11.2026' },
+        accessVal: { ru: '2 карты / RFID', tr: '2 Kart / RFID', en: '2 Cards / RFID' },
+        saunaQuota: { ru: 'Сауна и спортзал: активно', tr: 'Sauna ve spor salonu: aktif', en: 'Sauna & gym: active' },
+        payments: [
+          { period: { ru: 'Ноябрь 2026', tr: 'Kasım 2026', en: 'November 2026' }, amount: '1 850 ₺', status: { ru: 'Оплачено', tr: 'Ödendi', en: 'Paid' } },
+          { period: { ru: 'Октябрь 2026', tr: 'Ekim 2026', en: 'October 2026' }, amount: '1 850 ₺', status: { ru: 'Оплачено', tr: 'Ödendi', en: 'Paid' } }
+        ],
+        tickets: [
+          {
+            text: { ru: 'Доверенность на участие в собрании 15.12.2026', tr: '15.12.2026 genel kurul vekalet bilgisi', en: 'Proxy registration for Dec 15 assembly' },
+            status: { ru: 'Принято', tr: 'Alındı', en: 'Received' }
+          }
+        ]
+      },
+      '48': {
+        apt: '48',
+        unitMeta: {
+          ru: 'Собственник • Блок B, Этаж 5, Кв. №48 • 115 м²',
+          tr: 'Kat Maliki • B Blok, Kat 5, Daire No: 48 • 115 m²',
+          en: 'Homeowner • Block B, Floor 5, Apt. #48 • 115 m²'
+        },
+        ownerName: 'Marcus Vance',
+        email: 'm.vance@fortunaplam.tr • Tapu No: 48291-B48',
+        paid: false,
+        balance: '1 850.00 ₺',
+        rate: { ru: 'Тариф: 1 850 ₺ / мес', tr: 'Aidat: 1.850 ₺ / ay', en: 'Rate: 1,850 ₺ / mo' },
+        waterVal: '512.0 м³',
+        waterDate: { ru: 'Снято: 28.11.2026', tr: 'Okuma: 28.11.2026', en: 'Read: 28.11.2026' },
+        accessVal: { ru: '4 карты / RFID', tr: '4 Kart / RFID', en: '4 Cards / RFID' },
+        saunaQuota: { ru: 'Сауна и спортзал: активно', tr: 'Sauna ve spor salonu: aktif', en: 'Sauna & gym: active' },
+        payments: [
+          { period: { ru: 'Ноябрь 2026', tr: 'Kasım 2026', en: 'November 2026' }, amount: '1 850 ₺', status: { ru: 'К оплате', tr: 'Beklemede', en: 'Due' } },
+          { period: { ru: 'Октябрь 2026', tr: 'Ekim 2026', en: 'October 2026' }, amount: '1 850 ₺', status: { ru: 'Оплачено', tr: 'Ödendi', en: 'Paid' } }
+        ],
+        tickets: []
+      }
+    };
+
+    // Complete 3-Language UI Dictionary (RU / TR / EN)
+    const uiStrings = {
+      ru: {
+        brandSub: 'Управление ЖК • Газипаша',
+        nav: ['Главная', 'Документы', 'Финансы', 'Решения правления', 'Галерея', 'Рядом / Карта', 'Контакты'],
+        cabinetBtn: 'Кабинет жильца',
+        cabinetLoggedIn: 'Кв. №',
+        heroAddress: 'махалле Пазарджи, улица Хаджи Муса, No: 64-66, район Газипаша, Анталья',
+        heroSubtitle: 'Управление и отчетность жилого комплекса',
+        heroDesc: 'Официальный портал собственников: устав товарищества, годовая смета расходов на 2026 год, акты ревизионной комиссии, решения правления и актуальная информация нашего дома.',
+        heroPhotoCaption: 'Дом (ЖК FORTUNA PLAM) • Газипаша',
+        heroGalleryLink: 'Все фото (9) →',
+        btnBudget2026: 'Смета 2026',
+        btnAuditReport: 'Отчет ревизоров',
+        btnAllDocs: 'Все документы',
+        announceBadge: 'Важное объявление',
+        announceTitle: 'Общее ежегодное собрание собственников ЖК FORTUNA PLAM',
+        announceDateL: 'Дата и время:',
+        announceDateV: '15 декабря 2026 г. в 18:00',
+        announcePlaceL: 'Место проведения:',
+        announcePlaceV: 'Беседка на территории комплекса (ул. Хаджи Муса, 64-66)',
+        announceAgenda: 'Повестка дня: утверждение сметы расходов и размера айдата на 2026–2027 гг., заслушивание отчета ревизионной комиссии, модернизация видеонаблюдения и обслуживание бассейна.',
+        btnReadNotice: 'Читать уведомление и повестку',
+        docsTag: 'Официальный реестр документов',
+        docsTitle: 'Документация и отчетность',
+        docTabs: { all: 'Все разделы', charter: '1. Устав и правовая база', finance: '2. Финансы', decisions: '3. Решения и Приказы', contracts: '4. Договоры', archive: '5. Архив' },
+        btnPreview: 'Просмотр',
+        btnDownloadShort: 'Скачать',
+        finTag: 'Раздел 2 • Финансовая прозрачность',
+        finTitle: 'Финансы: Смета на 2026 год и Отчет ревизоров',
+        finRateBadge: 'Утвержденный айдат 2026: 1 850 ₺ / мес (≈ €50)',
+        kpiBudgetL: 'Годовой бюджет 2026',
+        kpiReserveL: 'Резервный фонд ЖК',
+        kpiCollectionL: 'Собираемость айдата',
+        finBudgetCardTitle: 'Смета расходов на 2026 год по статьям',
+        finItem1: 'Персонал (капыджи), уборка подъездов и территории',
+        finItem2: 'Обслуживание бассейна, сауны и спортзала',
+        finItem3: 'Электроэнергия общих зон (CK Akdeniz) и вода',
+        finItem4: 'Техническое обслуживание лифта, вывоз ТКО и резерв',
+        btnViewBudget: 'Открыть полную смету 2026',
+        btnDownloadFile: 'Скачать файл',
+        auditBadge: 'Проверено ревизионной комиссией',
+        auditTitle: 'Отчет ревизионной комиссии (Denetim Kurulu Raporu)',
+        auditDesc: 'Ревизионной комиссией проведена полная сверка банковских выписок Ziraat Bankası, первичных счетов-фактур (e-Fatura) и договоров подрядчиков. Нецелевых расходов не выявлено.',
+        btnViewAudit: 'Читать отчет ревизоров',
+        boardTag: 'Раздел 3 • Управление комплексом',
+        boardTitle: 'Решения правления и приказы председателя',
+        galTag: 'Территория и инфраструктура товарищества',
+        galTitle: 'Фотогалерея FORTUNA PLAM',
+        galHint: 'Нажмите на фотографию, чтобы открыть в полном размере',
+        mapTag: 'махалле Пазарджи, ул. Хаджи Муса, No: 64-66, Газипаша',
+        mapTitle: 'Карта ближайших мест от дома',
+        btnGoogleRoute: 'Открыть маршрут в Google Картах',
+        contactsTag: 'Официальная информация и связь',
+        contactsTitle: 'Контакты, реквизиты и общий чат жильцов',
+        btnResidentsChat: 'Общий чат жильцов (Telegram)',
+        footerAddrH: 'Адрес и режим работы председателя',
+        footerAddrL: 'Адрес комплекса:',
+        footerAddrV: 'махалле Пазарджи, улица Хаджи Муса, No: 64-66, район Газипаша, Анталья, Турция',
+        footerHoursL: 'Часы приема председателя правления:',
+        footerHoursV: 'Вторник и Пятница: 10:00 – 13:00 (офис управления, 1 этаж)',
+        footerBankH: 'Банковские реквизиты для оплаты',
+        bankRecipientL: 'Получатель (Site Yönetimi):',
+        bankVknL: 'Налоговый номер (VKN):',
+        footerContactsH: 'Дежурные и экстренные контакты',
+        contactChair: 'Председатель правления:',
+        contactKapici: 'Смотритель дома (Kapıcı):',
+        contactEmergency: 'Единая служба спасения ТР:',
+        btnPrev: 'Назад',
+        btnNext: 'Далее',
+        modalClose: 'Закрыть',
+        modalDownload: 'Скачать файл',
+        cabModalTitle: 'Личный кабинет собственника',
+        cabIntro: 'Войдите в кабинет жильца для просмотра профиля квартиры, истории оплат айдата, показаний счетчиков и отправки заявок в правление ЖК FORTUNA PLAM.',
+        demoApt24: 'Демо-вход: Кв. №24',
+        demoApt12: 'Демо-вход: Кв. №12',
+        demoApt48: 'Демо-вход: Кв. №48',
+        orEmail: 'или вход по Email (Supabase Auth)',
+        labelPassword: 'Пароль',
+        btnSignIn: 'Войти в кабинет',
+        paidBadge: 'Оплачено',
+        dueBadge: 'К оплате',
+        profBalL: 'Баланс айдата',
+        profWaterL: 'Счетчик воды (Su)',
+        profAccessL: 'Доступ и домофон',
+        profHistoryH: 'История оплат айдата (2026)',
+        profTicketL: 'Заявка или обращение в правление',
+        profTicketPh: 'Например: запись в сауну или заявка в ремонт...',
+        profSendBtn: 'Отправить',
+        btnLogout: 'Выйти из кабинета'
+      },
+      tr: {
+        brandSub: 'Site Yönetimi • Gazipaşa',
+        nav: ['Ana Sayfa', 'Belgeler', 'Finans', 'Yönetim Kararları', 'Galeri', 'Çevre / Harita', 'İletişim'],
+        cabinetBtn: 'Sakin Paneli',
+        cabinetLoggedIn: 'Daire ',
+        heroAddress: 'Pazarcı Mahallesi, Hacı Musa Sokak, No: 64-66, Gazipaşa, Antalya',
+        heroSubtitle: 'Resmi Bilgilendirme ve Şeffaf Site Yönetim Portalı',
+        heroDesc: 'Kat malikleri resmi bilgi sistemi: yönetim planı, 2026 yılı işletme bütçesi, denetim kurulu raporları, yönetim kurulu kararları ve site duyuruları.',
+        heroPhotoCaption: 'Bina (FORTUNA PLAM) • Gazipaşa',
+        heroGalleryLink: 'Tüm Fotoğraflar (9) →',
+        btnBudget2026: '2026 Bütçesi',
+        btnAuditReport: 'Denetim Raporu',
+        btnAllDocs: 'Tüm Belgeler',
+        announceBadge: 'Önemli Duyuru',
+        announceTitle: 'FORTUNA PLAM Sitesi Olağan Genel Kurul Toplantısı',
+        announceDateL: 'Tarih ve Saat:',
+        announceDateV: '15 Aralık 2026, Saat 18:00',
+        announcePlaceL: 'Toplantı Yeri:',
+        announcePlaceV: 'Site içi kamelya alanı (Hacı Musa Sk. No: 64-66)',
+        announceAgenda: 'Gündem: 2026–2027 işletme bütçesi ve aylık aidat tutarının onaylanması, denetim kurulu raporunun okunması ve ortak alan bakımı.',
+        btnReadNotice: 'Toplantı Çağrısı ve Gündemi Oku',
+        docsTag: 'Resmi Belge Arşivi',
+        docsTitle: 'Belgeler ve Raporlama',
+        docTabs: { all: 'Tümü', charter: '1. Yönetim Planı', finance: '2. Finans', decisions: '3. Kararlar', contracts: '4. Sözleşmeler', archive: '5. Arşiv' },
+        btnPreview: 'İncele',
+        btnDownloadShort: 'İndir',
+        finTag: 'Bölüm 2 • Mali Şeffaflık',
+        finTitle: 'Finans: 2026 Bütçesi ve Denetim Kurulu Raporu',
+        finRateBadge: '2026 Aylık Aidat: 1.850 ₺ / ay (≈ €50)',
+        kpiBudgetL: '2026 Yıllık Bütçe',
+        kpiReserveL: 'Site Yedek Akçesi',
+        kpiCollectionL: 'Aidat Tahsilat Oranı',
+        finBudgetCardTitle: '2026 Yılı Gelir ve Gider İşletme Bütçesi',
+        finItem1: 'Personel (kapıcı) ve ortak alan temizliği',
+        finItem2: 'Havuz, sauna ve spor salonu bakımı',
+        finItem3: 'Ortak alan elektrik (CK Akdeniz) ve su giderleri',
+        finItem4: 'Asansör periyodik bakımı, atık ve yedek akçe',
+        btnViewBudget: '2026 Bütçesini Aç',
+        btnDownloadFile: 'Dosyayı İndir',
+        auditBadge: 'Denetim Kurulu Tarafından Onaylandı',
+        auditTitle: 'Denetim Kurulu Raporu',
+        auditDesc: 'Ziraat Bankası hesap hareketleri, yüklenici faturaları ve sözleşmeler denetim kurulu tarafından incelenmiş olup usulsüz harcama tespit edilmemiştir.',
+        btnViewAudit: 'Denetim Raporunu Oku',
+        boardTag: 'Bölüm 3 • Site İdaresi',
+        boardTitle: 'Yönetim Kurulu Kararları ve Talimatlar',
+        galTag: 'Ortak Alanlar ve Altyapı',
+        galTitle: 'FORTUNA PLAM Fotoğraf Galerisi',
+        galHint: 'Tam ekran görüntülemek için fotoğrafa tıklayın',
+        mapTag: 'Pazarcı Mah., Hacı Musa Sk. No: 64-66, Gazipaşa',
+        mapTitle: 'Evden Yakın Noktalara Ulaşım Haritası',
+        btnGoogleRoute: 'Google Haritalar’da Rotayı Aç',
+        contactsTag: 'Resmi Bilgiler ve İletişim',
+        contactsTitle: 'İletişim, Banka Bilgileri ve Site Sohbet Grubu',
+        btnResidentsChat: 'Site Ortak Sohbet Grubu (Telegram)',
+        footerAddrH: 'Adres ve Başkanlık Çalışma Saatleri',
+        footerAddrL: 'Site Adresi:',
+        footerAddrV: 'Pazarcı Mahallesi, Hacı Musa Sokak, No: 64-66, Gazipaşa, Antalya, Türkiye',
+        footerHoursL: 'Yönetim Kurulu Başkanı Görüşme Saatleri:',
+        footerHoursV: 'Salı ve Cuma: 10:00 – 13:00 (Yönetim Ofisi, Zemin Kat)',
+        footerBankH: 'Aidat Ödemeleri İçin Banka Hesap Bilgileri',
+        bankRecipientL: 'Alıcı (Site Yönetimi):',
+        bankVknL: 'Vergi Kimlik No (VKN):',
+        footerContactsH: 'Acil ve Görevli Telefonları',
+        contactChair: 'Yönetim Kurulu Başkanı:',
+        contactKapici: 'Site Görevlisi (Kapıcı):',
+        contactEmergency: 'Türkiye Acil Çağrı Merkezi:',
+        btnPrev: 'Geri',
+        btnNext: 'İleri',
+        modalClose: 'Kapat',
+        modalDownload: 'Dosyayı İndir',
+        cabModalTitle: 'Kat Maliki Giriş Paneli',
+        cabIntro: 'Daire profilini, aidat ödeme geçmişini, sayaç okumalarını görüntülemek ve yönetime talep iletmek için giriş yapın.',
+        demoApt24: 'Demo Giriş: Daire 24',
+        demoApt12: 'Demo Giriş: Daire 12',
+        demoApt48: 'Demo Giriş: Daire 48',
+        orEmail: 'veya E-posta ile Giriş (Supabase Auth)',
+        labelPassword: 'Şifre',
+        btnSignIn: 'Giriş Yap',
+        paidBadge: 'Ödendi',
+        dueBadge: 'Beklemede',
+        profBalL: 'Aidat Bakiyesi',
+        profWaterL: 'Su Sayacı (Su)',
+        profAccessL: 'Kart ve Geçiş',
+        profHistoryH: 'Aidat Ödeme Geçmişi (2026)',
+        profTicketL: 'Yönetime Talep veya Bildirim Gönder',
+        profTicketPh: 'Örn: Sauna rezervasyonu veya bakım talebi...',
+        profSendBtn: 'Gönder',
+        btnLogout: 'Çıkış Yap'
+      },
+      en: {
+        brandSub: 'Complex Management • Gazipaşa',
+        nav: ['Home', 'Documents', 'Finances', 'Board Decisions', 'Gallery', 'Nearby / Map', 'Contacts'],
+        cabinetBtn: 'Resident Portal',
+        cabinetLoggedIn: 'Apt. #',
+        heroAddress: 'Pazarcı Neighborhood, Hacı Musa Street, No: 64-66, Gazipaşa, Antalya',
+        heroSubtitle: 'Residential Complex Management & Reporting',
+        heroDesc: 'Official homeowner portal: condominium charter, 2026 annual operating budget, audit commission reports, board resolutions, and community notices.',
+        heroPhotoCaption: 'Building (FORTUNA PLAM) • Gazipaşa',
+        heroGalleryLink: 'All Photos (9) →',
+        btnBudget2026: '2026 Budget',
+        btnAuditReport: 'Audit Report',
+        btnAllDocs: 'All Documents',
+        announceBadge: 'Important Announcement',
+        announceTitle: 'Annual General Assembly of FORTUNA PLAM Homeowners',
+        announceDateL: 'Date & Time:',
+        announceDateV: 'December 15, 2026 at 18:00',
+        announcePlaceL: 'Location:',
+        announcePlaceV: 'Courtyard Gazebo (Hacı Musa St. No: 64-66)',
+        announceAgenda: 'Agenda: approval of the 2026–2027 operating budget and monthly aidat rate, audit commission report, CCTV upgrade, and pool maintenance.',
+        btnReadNotice: 'Read Full Notice & Agenda',
+        docsTag: 'Official Document Registry',
+        docsTitle: 'Documentation & Reporting',
+        docTabs: { all: 'All Sections', charter: '1. Charter & Laws', finance: '2. Finances', decisions: '3. Decisions & Orders', contracts: '4. Contracts', archive: '5. Archive' },
+        btnPreview: 'Preview',
+        btnDownloadShort: 'Download',
+        finTag: 'Section 2 • Financial Transparency',
+        finTitle: 'Finances: 2026 Budget & Audit Commission Report',
+        finRateBadge: 'Approved 2026 Aidat: 1,850 ₺ / mo (≈ €50)',
+        kpiBudgetL: '2026 Annual Budget',
+        kpiReserveL: 'Complex Reserve Fund',
+        kpiCollectionL: 'Aidat Collection Rate',
+        finBudgetCardTitle: '2026 Annual Income & Expense Budget',
+        finItem1: 'Caretaker (kapıcı) & common area cleaning',
+        finItem2: 'Pool, sauna & fitness gym maintenance',
+        finItem3: 'Common area electricity (CK Akdeniz) & water',
+        finItem4: 'Elevator servicing, waste collection & reserve',
+        btnViewBudget: 'Open Full 2026 Budget',
+        btnDownloadFile: 'Download File',
+        auditBadge: 'Verified by Audit Commission',
+        auditTitle: 'Audit Commission Report (Denetim Kurulu)',
+        auditDesc: 'The Audit Commission verified all Ziraat Bankası bank statements, contractor invoices, and service contracts. Zero irregular expenses found.',
+        btnViewAudit: 'Read Audit Report',
+        boardTag: 'Section 3 • Complex Governance',
+        boardTitle: 'Board Resolutions & Chairman Orders',
+        galTag: 'Territory & Infrastructure',
+        galTitle: 'FORTUNA PLAM Photo Gallery',
+        galHint: 'Click any photo to view in full screen',
+        mapTag: 'Pazarcı Mah., Hacı Musa St. No: 64-66, Gazipaşa',
+        mapTitle: 'Map of Nearby Places from Home',
+        btnGoogleRoute: 'Open Route in Google Maps',
+        contactsTag: 'Official Information & Contacts',
+        contactsTitle: 'Contacts, Bank Details & Residents Chat',
+        btnResidentsChat: 'Residents Community Chat (Telegram)',
+        footerAddrH: 'Address & Chairman Office Hours',
+        footerAddrL: 'Complex Address:',
+        footerAddrV: 'Pazarcı Neighborhood, Hacı Musa Street, No: 64-66, Gazipaşa, Antalya, Türkiye',
+        footerHoursL: 'Chairman Reception Hours:',
+        footerHoursV: 'Tuesday & Friday: 10:00 – 13:00 (Management Office, Ground Floor)',
+        footerBankH: 'Bank Requisites for Aidat Payments',
+        bankRecipientL: 'Recipient (Site Yönetimi):',
+        bankVknL: 'Tax ID Number (VKN):',
+        footerContactsH: 'Emergency & Duty Phone Numbers',
+        contactChair: 'Board Chairman:',
+        contactKapici: 'Site Caretaker (Kapıcı):',
+        contactEmergency: 'Türkiye Emergency Number:',
+        btnPrev: 'Prev',
+        btnNext: 'Next',
+        modalClose: 'Close',
+        modalDownload: 'Download File',
+        cabModalTitle: 'Homeowner Resident Portal',
+        cabIntro: 'Sign in to view apartment details, aidat payment history, utility meter readings, and submit requests to the FORTUNA PLAM board.',
+        demoApt24: 'Demo: Apt. #24',
+        demoApt12: 'Demo: Apt. #12',
+        demoApt48: 'Demo: Apt. #48',
+        orEmail: 'or Sign in with Email (Supabase Auth)',
+        labelPassword: 'Password',
+        btnSignIn: 'Sign In',
+        paidBadge: 'Paid',
+        dueBadge: 'Due',
+        profBalL: 'Aidat Balance',
+        profWaterL: 'Water Meter (Su)',
+        profAccessL: 'Access & Intercom',
+        profHistoryH: 'Aidat Payment History (2026)',
+        profTicketL: 'Submit Request to Management Board',
+        profTicketPh: 'E.g., sauna slot or maintenance request...',
+        profSendBtn: 'Send',
+        btnLogout: 'Sign Out'
+      }
+    };
+
+    // Application State
+    let currentLang = 'ru';
+    let currentSlide = 0;
+    const TOTAL_SLIDES = 7;
+    let activeDocFilter = 'all';
+    let selectedPlaceId = 'supermarket';
+    let currentLightboxIdx = 0;
+    let activeResidentApt = null;
+
+    // Navigation & Swipe Engine
+    function fpGoTo(index) {
+      if (index < 0) index = 0;
+      if (index >= TOTAL_SLIDES) index = TOTAL_SLIDES - 1;
+      currentSlide = index;
+
+      const track = document.getElementById('slider-track');
+      if (track) {
+        track.style.transform = `translate3d(-${currentSlide * 100}vw, 0, 0)`;
+      }
+
+      document.querySelectorAll('.nav-pill').forEach(btn => {
+        const idx = Number(btn.getAttribute('data-nav'));
+        const isMob = btn.closest('#mobile-menu-drawer') !== null;
+        if (idx === currentSlide) {
+          btn.className = isMob
+            ? `nav-pill ${idx === 6 ? 'col-span-2 ' : ''}text-left px-3 py-2.5 rounded-xl text-xs font-bold transition-all bg-navy-900 text-white`
+            : 'nav-pill shrink-0 whitespace-nowrap px-2.5 lg:px-3 py-1.5 rounded-xl text-xs lg:text-sm font-bold transition-all bg-navy-900 text-white shadow-sm';
+        } else {
+          btn.className = isMob
+            ? `nav-pill ${idx === 6 ? 'col-span-2 ' : ''}text-left px-3 py-2.5 rounded-xl text-xs font-bold transition-all text-slate-700 bg-slate-50 hover:bg-slate-100`
+            : 'nav-pill shrink-0 whitespace-nowrap px-2.5 lg:px-3 py-1.5 rounded-xl text-xs lg:text-sm font-bold transition-all text-slate-700 hover:bg-slate-100';
+        }
+      });
+
+      document.querySelectorAll('.dot-btn').forEach(dot => {
+        const idx = Number(dot.getAttribute('data-dot'));
+        dot.className = idx === currentSlide
+          ? 'dot-btn w-6 h-2.5 rounded-full bg-navy-900 transition-all'
+          : 'dot-btn w-2.5 h-2.5 rounded-full bg-slate-300 hover:bg-slate-400 transition-all';
+      });
+
+      const counterEl = document.getElementById('slide-counter');
+      if (counterEl) counterEl.textContent = `${currentSlide + 1} / ${TOTAL_SLIDES}`;
+
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      if (prevBtn) prevBtn.disabled = currentSlide === 0;
+      if (nextBtn) nextBtn.disabled = currentSlide === TOTAL_SLIDES - 1;
+    }
+
+    function fpToggleMobileMenu() {
+      const drawer = document.getElementById('mobile-menu-drawer');
+      const backdrop = document.getElementById('mobile-menu-backdrop');
+      if (!drawer) return;
+      const isHidden = drawer.classList.contains('hidden');
+      drawer.classList.toggle('hidden', !isHidden);
+      if (backdrop) backdrop.classList.toggle('hidden', !isHidden);
+    }
+
+    function fpCloseMobileMenu() {
+      const drawer = document.getElementById('mobile-menu-drawer');
+      const backdrop = document.getElementById('mobile-menu-backdrop');
+      if (drawer) drawer.classList.add('hidden');
+      if (backdrop) backdrop.classList.add('hidden');
+    }
+
+    function fpSelectMobileSlide(index) {
+      fpCloseMobileMenu();
+      fpGoTo(index);
+    }
+
+    function fpSetupGestures() {
+      const viewport = document.getElementById('viewport');
+      let startX = 0;
+      let startY = 0;
+
+      viewport.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) return;
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+      }, { passive: true });
+
+      viewport.addEventListener('touchend', (e) => {
+        if (e.changedTouches.length !== 1) return;
+        const dx = e.changedTouches[0].clientX - startX;
+        const dy = e.changedTouches[0].clientY - startY;
+        if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 45) {
+          if (dx < 0) fpGoTo(currentSlide + 1);
+          else fpGoTo(currentSlide - 1);
+        }
+      }, { passive: true });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.target && ['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
+        if (e.key === 'ArrowRight') fpGoTo(currentSlide + 1);
+        if (e.key === 'ArrowLeft') fpGoTo(currentSlide - 1);
+        if (e.key === 'Escape') {
+          fpCloseMobileMenu();
+          fpCloseDocModal();
+          fpCloseLightbox();
+          fpCloseAuthModal();
+        }
+      });
+    }
+
+    // Documents Render & Filter
+    function fpFilterDocs(cat) {
+      activeDocFilter = cat;
+      fpRenderDocs();
+    }
+
+    function fpRenderDocs() {
+      const dict = uiStrings[currentLang];
+      const tabsEl = document.getElementById('docs-tabs-container');
+      if (tabsEl) {
+        const cats = ['all', 'charter', 'finance', 'decisions', 'contracts', 'archive'];
+        tabsEl.innerHTML = cats.map(c => {
+          const active = activeDocFilter === c;
+          return `<button type="button" onclick="fpFilterDocs('${c}')" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition-all ${active ? 'bg-navy-900 text-white shadow-sm' : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-100'}">${dict.docTabs[c]}</button>`;
+        }).join('');
+      }
+
+      const grid = document.getElementById('docs-grid');
+      if (!grid) return;
+      const list = activeDocFilter === 'all' ? documentsData : documentsData.filter(d => d.category === activeDocFilter);
+
+      grid.innerHTML = list.map(doc => `
+        <article class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm flex flex-col justify-between space-y-4">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-1 rounded-lg bg-teal-50 text-tealbrand-800 font-extrabold text-[11px]">${doc.catLabel[currentLang]}</span>
+              <span class="text-xs font-semibold text-slate-400">${doc.date} • ${doc.size}</span>
+            </div>
+            <h3 class="font-display text-base sm:text-lg font-extrabold text-navy-900 leading-snug">${doc.title[currentLang]}</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${doc.desc[currentLang]}</p>
+          </div>
+          <div class="flex items-center gap-2.5 pt-2 border-t border-slate-100">
+            <button type="button" onclick="fpOpenDoc('${doc.id}')" class="flex-1 py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-900 font-bold text-xs sm:text-sm transition-colors">${dict.btnPreview}</button>
+            <button type="button" onclick="fpDownloadDoc('${doc.id}')" class="flex-1 py-2.5 px-3 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-extrabold text-xs sm:text-sm transition-colors">${dict.btnDownloadShort}</button>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    // Board Decisions Render
+    function fpRenderBoard() {
+      const dict = uiStrings[currentLang];
+      const container = document.getElementById('board-grid');
+      if (!container) return;
+
+      container.innerHTML = boardDecisionsData.map(item => `
+        <article class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm flex flex-col justify-between space-y-3">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold text-navy-900 bg-slate-100 px-3 py-1 rounded-lg">${item.num[currentLang]}</span>
+              <span class="text-xs font-extrabold text-tealbrand-800 bg-teal-50 px-2.5 py-1 rounded-lg border border-teal-200">${item.status[currentLang]} • ${item.date}</span>
+            </div>
+            <h3 class="font-display text-base sm:text-lg font-extrabold text-navy-900 leading-snug">${item.title[currentLang]}</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${item.summary[currentLang]}</p>
+          </div>
+          <div class="pt-1">
+            <button type="button" onclick="fpOpenDoc('${item.docId}')" class="px-4 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-xs sm:text-sm transition-colors">${dict.btnPreview} →</button>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    // Gallery Render (All 9 Photos with Fallback)
+    function fpRenderGallery() {
+      const container = document.getElementById('gallery-grid');
+      if (!container) return;
+
+      container.innerHTML = galleryPhotos.map((photo, idx) => {
+        const caption = photo.title[currentLang] || photo.title.ru;
+        const safeCaption = caption.replace(/"/g, '&quot;');
+        const fallbackUri = makeFallbackDataUri(caption);
+        return `
+          <button type="button" onclick="fpOpenLightbox(${idx})" class="group relative rounded-2xl overflow-hidden bg-slate-200 border border-slate-200 shadow-sm aspect-[16/10] text-left focus:outline-none">
+            <img
+              src="${photo.url}"
+              alt="${safeCaption}"
+              loading="eager"
+              onerror="this.onerror=null;this.src='${fallbackUri}';"
+              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-900/10 to-transparent flex items-end p-2.5 sm:p-3.5">
+              <span class="text-white font-extrabold text-xs sm:text-sm leading-tight drop-shadow">${caption}</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    // Nearby Places & Route Map Render
+    function fpRenderPlaces() {
+      const list = document.getElementById('places-list');
+      if (!list) return;
+
+      list.innerHTML = nearbyPlaces.map(place => {
+        const isSel = place.id === selectedPlaceId;
+        return `
+          <button type="button" onclick="fpSelectPlace('${place.id}')" class="w-full text-left p-3 sm:p-3.5 rounded-2xl border-2 transition-all ${isSel ? 'bg-teal-50/90 border-tealbrand-700 shadow-sm' : 'bg-white border-slate-200 hover:border-navy-900/40'}">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="font-extrabold text-xs sm:text-sm text-navy-900 leading-snug">${place.name[currentLang]}</div>
+                <span class="inline-block mt-1 text-[11px] font-extrabold text-tealbrand-800 bg-teal-100 px-2 py-0.5 rounded-md">${place.dist[currentLang]}</span>
+              </div>
+              <span class="w-6 h-6 rounded-full flex items-center justify-center shrink-0 ${isSel ? 'bg-tealbrand-700 text-white' : 'bg-slate-100 text-slate-600'}">→</span>
+            </div>
+            <p class="text-[11px] sm:text-xs text-slate-600 mt-1.5 leading-relaxed">${place.desc[currentLang]}</p>
+          </button>
+        `;
+      }).join('');
+
+      const active = nearbyPlaces.find(p => p.id === selectedPlaceId) || nearbyPlaces[0];
+      const bannerTitle = document.getElementById('map-banner-title');
+      const bannerDist = document.getElementById('map-banner-dist');
+      const extLink = document.getElementById('external-map-link');
+      const embedFrame = document.getElementById('gmaps-embed-frame');
+
+      if (bannerTitle) bannerTitle.textContent = `FORTUNA PLAM → ${active.name[currentLang]}`;
+      if (bannerDist) bannerDist.textContent = active.dist[currentLang];
+      if (extLink) {
+        extLink.href = `https://www.google.com/maps/dir/?api=1&origin=Pazarcı+Mahallesi+Hacı+Musa+Sokak+64+Gazipaşa+Antalya&destination=${active.gmapsDest}&travelmode=${active.mode}`;
+      }
+      if (embedFrame) {
+        embedFrame.src = `https://maps.google.com/maps?q=${active.mapQuery}&t=&z=15&ie=UTF8&iwloc=&output=embed`;
+      }
+    }
+
+    function fpSelectPlace(id) {
+      selectedPlaceId = id;
+      fpRenderPlaces();
+    }
+
+    // Document Modal & Download
+    function fpOpenDoc(docId) {
+      const doc = documentsData.find(d => d.id === docId) || documentsData[0];
+      const modal = document.getElementById('docModal');
+      document.getElementById('docModalCategory').textContent = doc.catLabel[currentLang];
+      document.getElementById('docModalTitle').textContent = doc.title[currentLang];
+      document.getElementById('docModalMeta').textContent = `FORTUNA PLAM • ${doc.date} • ${doc.size}`;
+      document.getElementById('docModalBody').innerHTML = (doc.body[currentLang] || doc.desc[currentLang])
+        .split('\n')
+        .map(line => line.trim() ? `<p>${line}</p>` : '<div class="h-1.5"></div>')
+        .join('');
+
+      document.getElementById('docModalDownloadBtn').onclick = () => fpDownloadDoc(doc.id);
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function fpCloseDocModal() {
+      const modal = document.getElementById('docModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function fpDownloadDoc(docId) {
+      const doc = documentsData.find(d => d.id === docId) || documentsData[0];
+      const content = `${doc.title[currentLang]}\n====================================\n${doc.desc[currentLang]}\n\n${doc.body[currentLang]}`;
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `FORTUNA_PLAM_${doc.id}_${currentLang.toUpperCase()}.txt`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // Lightbox Controls
+    function fpOpenLightbox(idx) {
+      currentLightboxIdx = idx;
+      fpSyncLightbox();
+      const modal = document.getElementById('lightboxModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function fpCloseLightbox() {
+      const modal = document.getElementById('lightboxModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function fpStepLightbox(delta) {
+      currentLightboxIdx = (currentLightboxIdx + delta + galleryPhotos.length) % galleryPhotos.length;
+      fpSyncLightbox();
+    }
+
+    function fpSyncLightbox() {
+      const photo = galleryPhotos[currentLightboxIdx];
+      const caption = photo.title[currentLang] || photo.title.ru;
+      const imgEl = document.getElementById('lightboxImg');
+      imgEl.onerror = function() {
+        this.onerror = null;
+        this.src = makeFallbackDataUri(caption);
+      };
+      imgEl.src = photo.url;
+      imgEl.alt = caption;
+      document.getElementById('lightboxTitle').textContent = caption;
+      document.getElementById('lightboxCounter').textContent = `${currentLightboxIdx + 1} / ${galleryPhotos.length}`;
+    }
+
+    // Resident Profile / Cabinet (Supabase Demo + Live Client)
+    function fpOpenAuthModal() {
+      const modal = document.getElementById('authModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      fpRenderCabinet();
+    }
+
+    function fpCloseAuthModal() {
+      const modal = document.getElementById('authModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function fpLoginDemoApt(aptKey) {
+      activeResidentApt = residentProfiles[aptKey] ? aptKey : '24';
+      fpRenderCabinet();
+    }
+
+    async function fpHandleSupabaseLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('supaEmail').value.trim().toLowerCase();
+      const password = document.getElementById('supaPassword').value;
+      const msgEl = document.getElementById('authStatusMsg');
+
+      if (supabaseClient && !SUPABASE_URL.includes('demo-fortuna-plam')) {
+        try {
+          const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+          if (error) {
+            msgEl.textContent = error.message;
+            msgEl.classList.remove('hidden');
+            return;
+          }
+        } catch (err) {
+          msgEl.textContent = err.message || 'Auth error';
+          msgEl.classList.remove('hidden');
+          return;
+        }
+      }
+
+      msgEl.classList.add('hidden');
+      if (email.includes('12')) activeResidentApt = '12';
+      else if (email.includes('48')) activeResidentApt = '48';
+      else activeResidentApt = '24';
+      fpRenderCabinet();
+    }
+
+    function fpLogoutResident() {
+      activeResidentApt = null;
+      fpRenderCabinet();
+    }
+
+    function fpSubmitResidentRequest() {
+      if (!activeResidentApt) return;
+      const input = document.getElementById('residentRequestInput');
+      const val = input.value.trim();
+      if (!val) return;
+      const prof = residentProfiles[activeResidentApt];
+      const pendingLabel = currentLang === 'en' ? 'In Progress' : (currentLang === 'tr' ? 'İşlemde' : 'В работе');
+      prof.tickets.unshift({
+        text: { ru: val, tr: val, en: val },
+        status: { ru: pendingLabel, tr: pendingLabel, en: pendingLabel }
+      });
+      input.value = '';
+      fpRenderCabinet();
+    }
+
+    function fpRenderCabinet() {
+      const dict = uiStrings[currentLang];
+      const headerLabel = document.getElementById('header-cabinet-label');
+      const loginView = document.getElementById('authLoginView');
+      const dashView = document.getElementById('authDashboardView');
+
+      if (!activeResidentApt) {
+        if (headerLabel) headerLabel.textContent = dict.cabinetBtn;
+        loginView.classList.remove('hidden');
+        dashView.classList.add('hidden');
+        return;
+      }
+
+      const prof = residentProfiles[activeResidentApt];
+      if (headerLabel) headerLabel.textContent = `${dict.cabinetLoggedIn}${prof.apt}`;
+      loginView.classList.add('hidden');
+      dashView.classList.remove('hidden');
+
+      document.getElementById('prof-unit-meta').textContent = prof.unitMeta[currentLang];
+      document.getElementById('prof-owner-name').textContent = prof.ownerName;
+      document.getElementById('prof-owner-email').textContent = prof.email;
+
+      const badgeEl = document.getElementById('prof-paid-badge');
+      badgeEl.textContent = prof.paid ? dict.paidBadge : dict.dueBadge;
+      badgeEl.className = prof.paid
+        ? 'inline-flex items-center gap-1 px-3 py-1 rounded-full bg-tealbrand-700 text-white text-xs font-extrabold'
+        : 'inline-flex items-center gap-1 px-3 py-1 rounded-full bg-amber-600 text-white text-xs font-extrabold';
+
+      document.getElementById('prof-balance-val').textContent = prof.balance;
+      document.getElementById('prof-balance-val').className = prof.paid
+        ? 'text-lg font-extrabold text-tealbrand-700 mt-0.5'
+        : 'text-lg font-extrabold text-amber-700 mt-0.5';
+      document.getElementById('prof-rate-val').textContent = prof.rate[currentLang];
+      document.getElementById('prof-water-val').textContent = prof.waterVal;
+      document.getElementById('prof-water-date').textContent = prof.waterDate[currentLang];
+      document.getElementById('prof-access-val').textContent = prof.accessVal[currentLang];
+      document.getElementById('prof-sauna-quota').textContent = prof.saunaQuota[currentLang];
+
+      const payList = document.getElementById('prof-payments-list');
+      payList.innerHTML = prof.payments.map(p => `
+        <div class="py-1.5 flex items-center justify-between gap-2">
+          <span class="font-semibold text-slate-700">${p.period[currentLang]}</span>
+          <span class="font-bold text-navy-900">${p.amount}</span>
+          <span class="text-xs font-bold ${p.status.en === 'Paid' ? 'text-tealbrand-700' : 'text-amber-700'}">${p.status[currentLang]}</span>
+        </div>
+      `).join('');
+
+      const ticketsList = document.getElementById('prof-tickets-list');
+      ticketsList.innerHTML = prof.tickets.map(tk => `
+        <div class="px-3 py-2 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2 text-xs">
+          <span class="text-slate-800 font-medium">${tk.text[currentLang]}</span>
+          <span class="px-2 py-0.5 rounded bg-teal-50 text-tealbrand-800 font-bold shrink-0">${tk.status[currentLang]}</span>
+        </div>
+      `).join('');
+    }
+
+    // Full 3-Language Switcher (RU / TR / EN)
+    function fpSetLang(lang) {
+      if (!uiStrings[lang]) return;
+      currentLang = lang;
+      document.documentElement.lang = lang;
+
+      ['ru', 'tr', 'en'].forEach(code => {
+        const btn = document.getElementById(`btn-lang-${code}`);
+        if (btn) {
+          btn.className = code === lang
+            ? 'px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-md sm:rounded-lg text-[10px] sm:text-[11px] font-extrabold transition-all bg-navy-900 text-white shadow-sm'
+            : 'px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-md sm:rounded-lg text-[10px] sm:text-[11px] font-extrabold transition-all text-slate-600 hover:text-slate-900';
+        }
+      });
+
+      const d = uiStrings[lang];
+
+      // Update top & mobile navigation labels
+      document.querySelectorAll('.nav-pill').forEach(btn => {
+        const idx = Number(btn.getAttribute('data-nav'));
+        if (!Number.isNaN(idx) && d.nav[idx]) {
+          btn.textContent = d.nav[idx];
+        }
+      });
+
+      const textMap = {
+        'txt-brand-sub': d.brandSub,
+        'txt-hero-address': d.heroAddress,
+        'txt-hero-subtitle': d.heroSubtitle,
+        'txt-hero-desc': d.heroDesc,
+        'txt-hero-photo-caption': d.heroPhotoCaption,
+        'txt-hero-gallery-link': d.heroGalleryLink,
+        'txt-btn-budget-2026': d.btnBudget2026,
+        'txt-btn-audit-report': d.btnAuditReport,
+        'txt-btn-all-docs': d.btnAllDocs,
+        'txt-announce-badge': d.announceBadge,
+        'txt-announce-title': d.announceTitle,
+        'txt-announce-date-l': d.announceDateL,
+        'txt-announce-date-v': d.announceDateV,
+        'txt-announce-place-l': d.announcePlaceL,
+        'txt-announce-place-v': d.announcePlaceV,
+        'txt-announce-agenda': d.announceAgenda,
+        'txt-btn-read-notice': d.btnReadNotice,
+        'txt-docs-tag': d.docsTag,
+        'txt-docs-title': d.docsTitle,
+        'txt-fin-tag': d.finTag,
+        'txt-fin-title': d.finTitle,
+        'txt-fin-rate-badge': d.finRateBadge,
+        'txt-kpi-budget-l': d.kpiBudgetL,
+        'txt-kpi-reserve-l': d.kpiReserveL,
+        'txt-kpi-collection-l': d.kpiCollectionL,
+        'txt-fin-budget-card-title': d.finBudgetCardTitle,
+        'txt-fin-item-1': d.finItem1,
+        'txt-fin-item-2': d.finItem2,
+        'txt-fin-item-3': d.finItem3,
+        'txt-fin-item-4': d.finItem4,
+        'txt-btn-view-budget': d.btnViewBudget,
+        'txt-btn-dl-budget': d.btnDownloadFile,
+        'txt-audit-badge': d.auditBadge,
+        'txt-audit-title': d.auditTitle,
+        'txt-audit-desc': d.auditDesc,
+        'txt-btn-view-audit': d.btnViewAudit,
+        'txt-btn-dl-audit': d.btnDownloadFile,
+        'txt-board-tag': d.boardTag,
+        'txt-board-title': d.boardTitle,
+        'txt-gal-tag': d.galTag,
+        'txt-gal-title': d.galTitle,
+        'txt-gal-hint': d.galHint,
+        'txt-map-tag': d.mapTag,
+        'txt-map-title': d.mapTitle,
+        'txt-btn-google-route': d.btnGoogleRoute,
+        'txt-contacts-tag': d.contactsTag,
+        'txt-contacts-title': d.contactsTitle,
+        'txt-btn-residents-chat': d.btnResidentsChat,
+        'txt-footer-addr-h': d.footerAddrH,
+        'txt-footer-addr-l': d.footerAddrL,
+        'txt-footer-addr-v': d.footerAddrV,
+        'txt-footer-hours-l': d.footerHoursL,
+        'txt-footer-hours-v': d.footerHoursV,
+        'txt-footer-bank-h': d.footerBankH,
+        'txt-bank-recipient-l': d.bankRecipientL,
+        'txt-bank-vkn-l': d.bankVknL,
+        'txt-footer-contacts-h': d.footerContactsH,
+        'txt-contact-chair': d.contactChair,
+        'txt-contact-kapici': d.contactKapici,
+        'txt-contact-emergency': d.contactEmergency,
+        'txt-btn-prev': d.btnPrev,
+        'txt-btn-next': d.btnNext,
+        'txt-modal-close': d.modalClose,
+        'txt-modal-download': d.modalDownload,
+        'txt-cab-modal-title': d.cabModalTitle,
+        'txt-cab-intro': d.cabIntro,
+        'txt-demo-apt-24': d.demoApt24,
+        'txt-demo-apt-12': d.demoApt12,
+        'txt-demo-apt-48': d.demoApt48,
+        'txt-or-email': d.orEmail,
+        'txt-label-password': d.labelPassword,
+        'txt-btn-signin': d.btnSignIn,
+        'txt-prof-bal-l': d.profBalL,
+        'txt-prof-water-l': d.profWaterL,
+        'txt-prof-access-l': d.profAccessL,
+        'txt-prof-history-h': d.profHistoryH,
+        'txt-prof-ticket-l': d.profTicketL,
+        'txt-prof-send-btn': d.profSendBtn,
+        'txt-btn-logout': d.btnLogout,
+        'txt-lb-prev': d.btnPrev,
+        'txt-lb-next': d.btnNext
+      };
+
+      Object.keys(textMap).forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = textMap[id];
+      });
+
+      const ticketInput = document.getElementById('residentRequestInput');
+      if (ticketInput) ticketInput.placeholder = d.profTicketPh;
+
+      fpRenderDocs();
+      fpRenderBoard();
+      fpRenderGallery();
+      fpRenderPlaces();
+      fpRenderCabinet();
+    }
+
+    // Boot Application
+    window.addEventListener('DOMContentLoaded', () => {
+      fpSetLang('ru');
+      fpGoTo(0);
+      fpSetupGestures();
+      window.addEventListener('resize', () => {
+        if (window.innerWidth >= 768) fpCloseMobileMenu();
+      });
     });
   </script>
 </body>
